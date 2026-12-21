@@ -402,30 +402,78 @@ const GROUP_OF = {"Pecho superior":"pecho","Pecho completo":"pecho","Pecho infer
   "Cuádriceps y glúteo":"piernas","Isquiotibiales":"piernas","Aductores":"piernas","Abductores":"piernas","Pantorrillas":"piernas",
   "Abdominales":"core"};
 // Músculos que tenían otro nombre en días anteriores o que agregaste tú
-const ALIAS = {"Pecho":"Pecho completo", "Espalda media":"Dorsal y espalda media", "Deltoide posterior":"Espalda alta y deltoide posterior", "Hombro/deltoides":"Hombro lateral"};
+const PARTS = [
+  {g:"pecho", m:"Pecho superior", sub:"Haz clavicular", o:[["Press inclinado con mancuernas","Mancuernas"],["Press inclinado con barra","Barra"],["Press inclinado en máquina","Máquina"],["Cruce de poleas de abajo hacia arriba","Polea"]]},
+  {g:"pecho", m:"Pecho medio", sub:"Haz esternal", o:[["Press de pecho en máquina","Máquina"],["Press banca plano con barra","Barra"],["Press plano con mancuernas","Mancuernas"],["Press plano en máquina Smith","Máquina"],["Pec fly en máquina","Máquina"],["Aperturas con mancuernas","Mancuernas"],["Cruce de poleas","Polea"]]},
+  {g:"pecho", m:"Pecho inferior", sub:"Haz abdominal", o:[["Fondos asistidos","Máquina","Anota el peso de asistencia: menos kg es más difícil"],["Fondos en paralelas","Peso corporal"],["Cruce de poleas de arriba hacia abajo","Polea"],["Press declinado con barra","Barra"]]},
+  {g:"espalda", m:"Dorsal ancho", sub:"Amplitud de la espalda", o:[["Jalón al pecho","Polea"],["Jalón con agarre neutro","Polea"],["Jalón unilateral en polea","Polea"],["Dominadas asistidas","Máquina","Menos kg de asistencia es más difícil"],["Dominadas","Peso corporal"],["Pullover en polea","Polea"],["Pullover con mancuerna","Mancuernas"],["Pullover en máquina","Máquina"]]},
+  {g:"espalda", m:"Espalda media", sub:"Romboides y trapecio medio", o:[["Remo unilateral en máquina","Máquina"],["Remo sentado en polea","Polea"],["Remo en máquina con apoyo de pecho","Máquina"],["Remo con mancuerna a una mano","Mancuernas"],["Remo unilateral en polea baja","Polea"],["Remo con barra","Barra"]]},
+  {g:"espalda", m:"Trapecio superior", sub:"Parte alta, hacia el cuello", o:[["Encogimientos con mancuernas","Mancuernas"],["Encogimientos con barra","Barra"],["Encogimientos en máquina Smith","Máquina"]]},
+  {g:"espalda", m:"Lumbar", sub:"Erectores de la columna", o:[["Extensión lumbar en máquina","Máquina"],["Hiperextensiones en banco 45°","Peso corporal"],["Peso muerto rumano con barra","Barra","Más exigente: empieza liviano"]]},
+  {g:"hombros", m:"Hombro anterior", sub:"Deltoides frontal", o:[["Press de hombro con mancuernas","Mancuernas"],["Press militar con barra","Barra"],["Press de hombro en máquina","Máquina"],["Elevaciones frontales con mancuernas","Mancuernas"],["Elevaciones frontales en polea","Polea"]]},
+  {g:"hombros", m:"Hombro lateral", sub:"Deltoides medio", o:[["Elevaciones laterales en polea","Polea"],["Elevaciones laterales con mancuernas","Mancuernas"],["Elevaciones laterales en máquina","Máquina"]]},
+  {g:"hombros", m:"Hombro posterior", sub:"Deltoides trasero", o:[["Pec deck invertido","Máquina"],["Face pull","Polea"],["Pájaros con mancuernas","Mancuernas"],["Aperturas inversas en polea","Polea"]]},
+  {g:"biceps", m:"Bíceps cabeza larga", sub:"Parte externa", o:[["Curl en banco inclinado","Mancuernas"],["Curl bayesiano en polea","Polea"],["Curl alterno con mancuernas","Mancuernas"]]},
+  {g:"biceps", m:"Bíceps cabeza corta", sub:"Parte interna", o:[["Curl con barra EZ","Barra"],["Curl predicador en máquina","Máquina"],["Curl en polea baja","Polea"],["Curl concentrado","Mancuernas"]]},
+  {g:"biceps", m:"Braquial", sub:"Braquial y braquiorradial", o:[["Curl martillo","Mancuernas"],["Curl martillo con cuerda en polea","Polea"],["Curl invertido con barra EZ","Barra"]]},
+  {g:"triceps", m:"Tríceps cabeza larga", sub:"Con el brazo sobre la cabeza", o:[["Press francés con barra EZ","Barra"],["Press francés con mancuernas","Mancuernas"],["Extensión sobre la cabeza en polea","Polea"]]},
+  {g:"triceps", m:"Tríceps cabeza lateral", sub:"Parte externa", o:[["Extensión de tríceps en polea","Polea"],["Fondos en máquina","Máquina"],["Press cerrado con barra","Barra"]]},
+  {g:"triceps", m:"Tríceps cabeza medial", sub:"Parte profunda", o:[["Extensión en polea con agarre invertido","Polea"],["Extensión unilateral en polea","Polea"],["Patada de tríceps con mancuerna","Mancuernas"]]},
+  {g:"piernas", m:"Cuádriceps", sub:"Parte delantera del muslo", o:[["Leg press unilateral","Máquina"],["Leg press","Máquina"],["Sentadilla hack","Máquina"],["Extensión de cuádriceps","Máquina"],["Sentadilla con barra","Barra"],["Sentadilla búlgara","Mancuernas"]]},
+  {g:"piernas", m:"Glúteos", sub:"Glúteo mayor", o:[["Hip thrust con barra","Barra"],["Hip thrust en máquina","Máquina"],["Patada de glúteo en polea","Polea"]]},
+  {g:"piernas", m:"Isquiotibiales", sub:"Parte trasera del muslo", o:[["Curl femoral sentado","Máquina"],["Curl femoral acostado","Máquina"],["Peso muerto rumano con mancuernas","Mancuernas"]]},
+  {g:"piernas", m:"Aductores", sub:"Parte interna del muslo", o:[["Aductores en máquina","Máquina"],["Aducción en polea","Polea"],["Sentadilla sumo con mancuerna","Mancuernas"]]},
+  {g:"piernas", m:"Abductores", sub:"Glúteo medio", o:[["Abductores en máquina","Máquina"],["Abducción en polea","Polea"]]},
+  {g:"piernas", m:"Gemelos", sub:"Pantorrilla, con la pierna estirada", o:[["Pantorrillas en máquina","Máquina"],["Pantorrillas en leg press","Máquina"],["Pantorrillas de pie con mancuernas","Mancuernas"],["Pantorrillas en máquina Smith","Máquina"]]},
+  {g:"piernas", m:"Sóleo", sub:"Pantorrilla, con la rodilla doblada", o:[["Pantorrillas sentado en máquina","Máquina"]]},
+  {g:"core", m:"Recto abdominal", sub:"Parte superior y media", o:[["Crunch en máquina","Máquina"],["Crunch en polea alta","Polea"],["Rueda abdominal","Peso corporal"]]},
+  {g:"core", m:"Abdomen inferior", sub:"Parte baja", o:[["Elevación de piernas colgado","Peso corporal"],["Elevación de piernas en silla romana","Máquina"]]},
+  {g:"core", m:"Oblicuos", sub:"Costados", o:[["Crunch oblicuo en polea","Polea"],["Russian twist","Peso corporal"],["Plancha lateral","Peso corporal","En reps anota los segundos"]]},
+  {g:"core", m:"Core", sub:"Estabilidad del tronco", o:[["Plancha","Peso corporal","En reps anota los segundos"],["Pallof press en polea","Polea"]]}
+];
+// Nombres que se usaron antes y la parte anatómica a la que corresponden
+const ALIAS = {"Pecho":"Pecho medio","Pecho completo":"Pecho medio","Pecho (aperturas)":"Pecho medio",
+  "Dorsales":"Dorsal ancho","Dorsales (aislado)":"Dorsal ancho","Dorsal y espalda media":"Espalda media",
+  "Espalda alta y deltoide posterior":"Hombro posterior","Deltoide posterior":"Hombro posterior","Hombro (press)":"Hombro anterior","Hombro/deltoides":"Hombro lateral",
+  "Bíceps":"Bíceps cabeza corta","Bíceps y braquial":"Braquial","Tríceps":"Tríceps cabeza lateral","Tríceps (cabeza larga)":"Tríceps cabeza larga",
+  "Cuádriceps y glúteo":"Cuádriceps","Pantorrillas":"Gemelos","Abdominales":"Recto abdominal"};
+// Ejercicios propios que corresponden a otra parte que la de su lista original
+const EX_PART = {"decline-chest-press-plate":"pecho-inferior", "extension-sobre-cabeza":"triceps-cabeza-larga"};
 const canon = m => ALIAS[m] || m;
+let EXPART = {}, SLUG_ALIAS = {};
 const slug = m => String(m).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 let MUSCLES = [], MUSCLE_BY = {};
 function buildMuscles(){
   const r = state.routine, map = new Map(), hidden = r.hiddenM || [];
-  const add = (m, o, g) => {
+  const add = (m, o, g, sub) => {
     m = canon(m);
     const id = slug(m); if (!id) return;
     let x = map.get(id);
     if (g === "brazos") g = /tr[ií]ceps/i.test(m) ? "triceps" : "biceps";
-    if (!x){ x = {id, m, g: g || GROUP_OF[m] || "otros", o: []}; map.set(id, x); }
-    (o||[]).forEach(op => { if (!x.o.some(y=>y[0].toLowerCase()===op[0].toLowerCase())) x.o.push(op); });
+    if (!x){ x = {id, m, g: g || GROUP_OF[m] || "otros", sub: sub || "", o: []}; map.set(id, x); }
+    (o||[]).forEach(op => { if (!x.o.some(y=>slug(y[0])===slug(op[0]))) x.o.push(op); });
   };
-  for (const d of Object.values(BASE_DAYS)) d.ex.forEach(ex=>add(ex.m, ex.o));
+  PARTS.forEach(p=>add(p.m, p.o, p.g, p.sub));
+  for (const d of Object.values(BASE_DAYS)) d.ex.forEach(ex=>{ if (!ALIAS[ex.m] && !PARTS.some(p=>p.m===ex.m)) add(ex.m, ex.o); });
   for (const list of Object.values(r.extraEx||{})) list.forEach(x=>{ if (!x.hidden) add(x.m, []); });
   (r.muscles||[]).forEach(x=>add(x.m, [], x.g));
   MUSCLE_BY = Object.fromEntries([...map.values()].map(x=>[x.id, x]));
+  SLUG_ALIAS = Object.fromEntries(Object.entries(ALIAS).map(([k,v])=>[slug(k), slug(v)]));
+  // A qué parte pertenece cada ejercicio
+  EXPART = {};
+  for (const x of map.values()) x.o.forEach(o=>{ const k = slug(o[0]); if (!EXPART[k]) EXPART[k] = x.id; });
+  for (const [key, list] of Object.entries(state.custom||{})) list.forEach(o=>{ const k = slug(o.name); EXPART[k] = EX_PART[k] || EXPART[k] || slug(canon(key)); });
   const order = GROUPS.map(g=>g.id);
   MUSCLES = [...map.values()].filter(x=>!hidden.includes(x.id)).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g));
 }
 const groupOf = m => (MUSCLE_BY[slug(canon(m))]||{}).g || GROUP_OF[canon(m)] || "otros";
 // Ejercicios propios de un músculo, incluidos los guardados con su nombre antiguo
-function customsOf(m){ const c = canon(m), out = []; for (const [k,list] of Object.entries(state.custom)) if (canon(k) === c) list.forEach(o=>out.push({...o, key:k})); return out; }
+function customsOf(m){
+  const pid = slug(canon(m)), out = [];
+  for (const [k,list] of Object.entries(state.custom)) list.forEach(o=>{ if ((EXPART[slug(o.name)] || slug(canon(k))) === pid) out.push({...o, key:k}); });
+  return out;
+}
+const baseKey = k => String(k).split("#")[0];
 const G = id => GROUPS.find(x=>x.id===id) || GROUPS[GROUPS.length-1];
 function labelOf(m){ const g = groupOf(m); return g === "otros" ? m : G(g).name; }
 // Nombre corto de una parte dentro de su grupo: "Pecho superior" → "Superior"
@@ -434,7 +482,7 @@ function partLabel(m){
   const st = STEMS[groupOf(m)]; if (!st) return m;
   if (m === st) return "General";
   const par = m.match(new RegExp("^"+st+"s? \\((.+)\\)$")); if (par) return cap(par[1]);
-  const one = m.match(new RegExp("^"+st+"s? ([a-záéíóúñ]+)$")); if (one) return cap(one[1]);
+  const one = m.match(new RegExp("^"+st+"s? ([a-záéíóúñ ]+)$")); if (one && !/^y /.test(one[1])) return cap(one[1]);
   return m;
 }
 function joinNames(list){ const l = list.map((x,i)=> i ? x.toLowerCase() : x); return l.length < 2 ? (l[0]||"") : l.slice(0,-1).join(", ") + " y " + l[l.length-1]; }
@@ -462,7 +510,7 @@ function slots(id){ return allSlots(id).filter(i=>!DAYS[id].ex[i].hidden); }
 // Cada músculo de un entrenamiento tiene una clave: "3" si es del mismo día, "d1:3" si viene de otro día
 function ref(s, key){
   key = String(key);
-  if (key.startsWith("m:")) return {d:"m", i:key.slice(2), ex: MUSCLE_BY[key.slice(2)]};
+  if (key.startsWith("m:")){ let id = baseKey(key).slice(2); id = MUSCLE_BY[id] ? id : (SLUG_ALIAS[id] || id); return {d:"m", i:id, ex: MUSCLE_BY[id]}; }
   const [d, i] = key.includes(":") ? [key.split(":")[0], +key.split(":")[1]] : [s.day, +key];
   return {d, i, ex: DAYS[d] && DAYS[d].ex[i]};
 }
@@ -486,12 +534,12 @@ function sessGroupIds(s){
   if (Array.isArray(s.groups)) return s.groups.slice();
   return [...new Set(sessKeys(s).filter(k=>hasSets(s.entries[k])).map(k=>{ const r = ref(s,k); return r.ex ? groupOf(r.ex.m) : null; }).filter(Boolean))];
 }
+function partOf(s, k){ const e = s.entries[k], r = ref(s, k); return (e && e.name && EXPART[slug(e.name)]) || (r.ex ? slug(canon(r.ex.m)) : null); }
 function lastParts(g, excludeId){
   for (const s of doneSorted()){
     if (s.id === excludeId) continue;
-    const ks = sessKeys(s).filter(k=>hasSets(s.entries[k])).map(k=>ref(s,k).ex).filter(x=>x && groupOf(x.m) === g).map(x=>"m:"+slug(canon(x.m)));
-    const ok = [...new Set(ks)].filter(k=>MUSCLE_BY[k.slice(2)]);
-    if (ok.length) return {date:s.date, keys:ok};
+    const ks = sessKeys(s).filter(k=>hasSets(s.entries[k])).map(k=>partOf(s,k)).filter(id=>id && MUSCLE_BY[id] && MUSCLE_BY[id].g === g).map(id=>"m:"+id);
+    if (ks.length) return {date:s.date, keys:ks};
   }
   return null;
 }
@@ -567,18 +615,17 @@ function lastUse(name, excludeId, gym){
   return null;
 }
 // Último ejercicio usado para un músculo, en cualquier día (primero en la misma sede)
-function lastChoice(m, gym){
-  let any = null;
-  for (const s of doneSorted()){
-    for (const k of Object.keys(s.entries)){
-      const e = s.entries[k], r = ref(s, k);
-      if (!e.name || !r.ex || canon(r.ex.m) !== canon(m)) continue;
-      if ((s.gym||"") === (gym||"")) return e.name;
-      if (!any) any = e.name;
-    }
+// Ejercicios usados antes para una parte, del más reciente al más antiguo (primero los de esa sede)
+function lastChoices(m, gym){
+  const pid = slug(canon(m)), here = [], any = [];
+  for (const s of doneSorted()) for (const k of Object.keys(s.entries)){
+    const e = s.entries[k]; if (!e.name || !hasSets(e) || partOf(s, k) !== pid) continue;
+    if ((s.gym||"") === (gym||"") && !here.includes(e.name)) here.push(e.name);
+    if (!any.includes(e.name)) any.push(e.name);
   }
-  return any;
+  return here.concat(any.filter(x=>!here.includes(x)));
 }
+function lastChoice(m, gym){ return lastChoices(m, gym)[0] || null; }
 function fmtSet(x){ return (String(x.kg).trim() ? x.kg+" × " : "")+x.r; }
 function fmtSets(sets){
   const kgs = sets.map(x=>String(x.kg).trim());
@@ -639,10 +686,13 @@ function startSession(gym, groups){
   persist(id); sheet = null; view = "train"; render(); window.scrollTo(0,0);
 }
 function addPart(a, k){
-  ensureSel(a); if (!a.sel.includes(k)) a.sel.push(k);
+  ensureSel(a);
+  if (a.sel.includes(k)){ let n = 2; while (a.sel.includes(k+"#"+n)) n++; k = k+"#"+n; }
+  a.sel.push(k);
   const g = groupOf(ref(a,k).ex.m);
   if (Array.isArray(a.groups) && !a.groups.includes(g)) a.groups.push(g);
   a.entries[k] = a.entries[k] || {name:null, tool:null, sets:[]}; openCards[k] = true;
+  return k;
 }
 function chooseEx(a, slot, name, tool){
   const en = a.entries[slot] || (a.entries[slot] = {name:null, tool:null, sets:[]});
@@ -705,8 +755,14 @@ function exCard(a, i, pos){
   let body = "";
   if (open){
     if (!e.name){
-      const prev = lastChoice(ex.m, g), opts = options(R.ex);
-      const main = prev || (opts[0] && opts[0].name);
+      // Si la parte aparece más de una vez hoy, cada tarjeta sugiere un ejercicio distinto
+      const opts = options(R.ex), sib = sessKeys(a).filter(k=>ref(a,k).ex === ex);
+      const taken = sib.filter(k=>k!==i).map(k=>a.entries[k].name).filter(Boolean);
+      const hist = lastChoices(ex.m, g);
+      const cands = [...new Set(hist.concat(opts.map(o=>o.name)))].filter(n=>!taken.includes(n));
+      let idx = 0; for (const k of sib){ if (k === i) break; if (!a.entries[k].name) idx++; }
+      const main = cands[idx] || cands[0];
+      const prev = main && hist.includes(main) ? main : null;
       const mainOpt = opts.find(o=>o.name===main) || {name:main, tool:""};
       const l = main ? lastUse(main, a.id, g) : null;
       body = `<div class="picks">${main?`<button class="pickmain tint" data-act="choose" data-slot="${i}" data-name="${esc(main)}" data-tool="${esc(mainOpt.tool)}">
@@ -743,7 +799,7 @@ function exCard(a, i, pos){
     }
   }
   return `<section class="card excard${complete?" done":""}" data-card="${i}">
-    <button class="exhead" data-act="toggle" data-slot="${i}" aria-expanded="${open}"><span class="tx"><h3>${esc(ex.m)}${fromDay}</h3>${sub}</span><span class="state">${stateHtml}</span></button>
+    <button class="exhead" data-act="toggle" data-slot="${i}" aria-expanded="${open}"><span class="tx"><h3>${esc(ex.m)}${String(i).includes("#")?` <small class="muted" style="font-size:13px;font-weight:500">${String(i).split("#")[1]}</small>`:""}${fromDay}</h3>${sub}</span><span class="state">${stateHtml}</span></button>
     ${open?`<div class="exbody">${body}</div>`:""}</section>`;
 }
 
@@ -777,12 +833,12 @@ function groupSections(a){
   let pos = 0;
   return gs.map(g=>{
     const Gg = G(g), mine = keys.filter(k=>groupOf(ref(a,k).ex.m) === g);
-    const avail = MUSCLES.filter(x=>x.g===g && !mine.includes("m:"+x.id));
+    const avail = MUSCLES.filter(x=>x.g===g), has = id => mine.some(k=>ref(a,k).ex && ref(a,k).ex.id === id);
     const lp = !mine.length ? lastParts(g, a.id) : null;
-    const chips = avail.map(x=>{ const lc = lastChoice(x.m, a.gym||"");
+    const chips = avail.map(x=>{ const lc = has(x.id) ? "+ otro ejercicio" : (lastChoice(x.m, a.gym||"") || x.sub);
       return `<button data-act="addpart" data-k="m:${x.id}">${esc(partLabel(x.m))}${lc?`<small>${esc(lc)}</small>`:""}</button>`; }).join("")
       + `<button class="new" data-act="sheet" data-s="newpart" data-name="${g}">${"+ Nueva"}</button>`;
-    const rep = lp ? `<button class="rep tint" data-act="repparts" data-g="${g}">Repetir las de la última vez<small>${esc(lp.keys.map(k=>partLabel(MUSCLE_BY[k.slice(2)].m)).join(", "))}. ${fmtShort(lp.date)}</small></button>` : "";
+    const rep = lp ? `<button class="rep tint" data-act="repparts" data-g="${g}">Repetir las de la última vez<small>${esc([...new Set(lp.keys.map(k=>partLabel(MUSCLE_BY[k.slice(2)].m)))].join(", "))}. ${fmtShort(lp.date)}</small></button>` : "";
     const picker = `<div class="card partpick"><p>${mine.length?"Agregar otra parte":"¿Qué parte vas a entrenar?"}</p><div class="pchips">${chips}</div>${rep}</div>`;
     const canDrop = !mine.some(k=>hasSets(a.entries[k]));
     return `<section class="gsec${Gg.y?" y":""}" style="--c:${Gg.c}">
@@ -941,7 +997,7 @@ function sheetEx(a, i){
   }).join("");
   const customs = customsOf(ex.m);
   const q = "ejercicios para "+ex.m+" gimnasio";
-  return `${sheetHead(esc(ex.m), "Elige cómo entrenarlo")}
+  return `${sheetHead(esc(ex.m), esc(ex.sub || "Elige cómo entrenarlo"))}
     <div class="sc">
       <div class="filters">${tools.map(t=>`<button data-act="exfilter" data-t="${t}" aria-pressed="${t===exFilter}">${t}</button>`).join("")}</div>
       <div class="list plain">${list}</div>
@@ -1226,7 +1282,7 @@ document.addEventListener("click", e=>{
       startSession(sheet.gym, GROUPS.map(g=>g.id).filter(g=>sheet.sel.includes(g))); break;
     }
     case "addpart": {
-      const k = b.dataset.k; addPart(a, k); persist(a.id); render();
+      const k = addPart(a, b.dataset.k); persist(a.id); render();
       const c = app.querySelector(`[data-card="${k}"]`); if (c) c.scrollIntoView({block:"nearest", behavior:"smooth"});
       break;
     }
