@@ -342,7 +342,7 @@ nav.tabs .dot{position:absolute;top:8px;left:calc(50% + 11px);width:8px;height:8
 <body>
 <main id="app"></main>
 <div id="timer"><div class="box">
-  <div class="grow"><span class="lab" id="tlab">Descanso</span><span class="t" id="tval">1:30</span></div>
+  <div class="grow"><span class="lab" id="tlab">Descanso</span><span class="t" id="tval">2:30</span></div>
   <button data-t="-15" aria-label="Restar 15 segundos">−15</button><button data-t="15" aria-label="Sumar 15 segundos">+15</button><button data-t="skip">Saltar</button>
   <span class="bar" id="tbar"></span>
 </div></div>
@@ -427,7 +427,9 @@ state.routine = Object.assign({days:{}, dayOrder:[], extraEx:{}, muscles:[], hid
 if (!Array.isArray(state.gyms) || !state.gyms.length) state.gyms = ["Foster","Polo"];
 if (!state.notes || typeof state.notes !== "object") state.notes = {};
 if (!state.custom || typeof state.custom !== "object") state.custom = {};
-if (!(state.restSec > 0)) state.restSec = 90;
+if (!(state.restSec > 0)) state.restSec = 150;
+// Descanso por defecto: 2:30 (se aplica una vez; después puedes ajustarlo con −15 y +15)
+if ((state.restv||0) < 2){ state.restSec = 150; state.restv = 2; }
 
 // ---------- Catálogo de músculos: se eligen por grupo, sin días fijos ----------
 const GROUPS = [
@@ -843,7 +845,10 @@ const DEFAULT_TEMPLATES = [
   {id:"t1", legacy:"d1", name:"Pecho, bíceps y abdominales", parts:["pecho-superior","pecho-medio","pecho-inferior","biceps-cabeza-larga","braquial","recto-abdominal","abdomen-inferior"]},
   {id:"t2", legacy:"d2", name:"Espalda y tríceps", parts:["espalda-media","dorsal-ancho","lumbar","triceps-cabeza-lateral","triceps-cabeza-larga"]},
   {id:"t3", legacy:"d3", name:"Piernas y hombros", parts:["cuadriceps","isquiotibiales","aductores","abductores","gemelos","hombro-lateral","hombro-anterior"]},
-  {id:"t4", legacy:"d4", name:"Tren superior", parts:["pecho-medio","espalda-media","pecho-superior","dorsal-ancho","biceps-cabeza-corta","triceps-cabeza-larga","hombro-lateral"]}
+  {id:"t4", legacy:"d4", name:"Tren superior", parts:["pecho-medio","espalda-media","pecho-superior","dorsal-ancho","biceps-cabeza-corta","triceps-cabeza-larga","hombro-lateral"]},
+  {id:"t5", name:"Push", parts:["pecho-superior","pecho-medio","hombro-anterior","hombro-lateral","triceps-cabeza-lateral"]},
+  {id:"t6", name:"Pull", parts:["dorsal-ancho","espalda-media","biceps-cabeza-corta","braquial"]},
+  {id:"t7", name:"Legs", parts:["cuadriceps","isquiotibiales","gluteos","gemelos"]}
 ];
 function tpls(){
   if (!Array.isArray(state.templates)) state.templates = DEFAULT_TEMPLATES.map(t=>({...t, parts:t.parts.slice()}));
@@ -852,6 +857,8 @@ function tpls(){
   if (state.tplv < 3){ const t2 = state.templates.find(t=>t.id==="t2"); if (t2){ const i = t2.parts.indexOf("dorsal-ancho"), j = t2.parts.indexOf("dorsal-ancho", i+1); if (j > -1) t2.parts.splice(j, 1); } state.tplv = 3; }
   // Un solo pecho medio en Pecho, bíceps y abdominales
   if (state.tplv < 4){ const t1 = state.templates.find(t=>t.id==="t1"); if (t1){ const i = t1.parts.indexOf("pecho-medio"), j = t1.parts.indexOf("pecho-medio", i+1); if (j > -1) t1.parts.splice(j, 1); } state.tplv = 4; }
+  // Push, Pull y Legs
+  if (state.tplv < 5){ ["t5","t6","t7"].forEach(id=>{ if (!state.templates.some(t=>t.id===id)){ const d = DEFAULT_TEMPLATES.find(t=>t.id===id); state.templates.push({...d, parts:d.parts.slice()}); } }); state.tplv = 5; }
   return state.templates;
 }
 const tplParts = t => t.parts.filter(id=>MUSCLE_BY[id]);
@@ -1395,8 +1402,9 @@ function gymBlock(s, done){
 }
 function sheetTemplates(s, done){
   const rows = tpls().map(t=>{
-    const gs = tplGroups(t), g0 = G(gs[0]||"otros"), ld = tplLast(t), n = tplParts(t).length;
-    const t2 = `${n} ${n===1?"ejercicio":"ejercicios"}. ${ld?cap(daysAgo(ld)):"Sin registros"}`;
+    const gs = tplGroups(t), g0 = G(gs[0]||"otros"), ld = tplLast(t), n = itemsForGroups(gs).length;
+    const gn = joinNames(gs.map(g=>G(g).name));
+    const t2 = `${gn.toLowerCase() !== t.name.toLowerCase() ? esc(gn)+". " : ""}${ld?cap(daysAgo(ld)):"Sin registros"}`;
     if (s.tedit) return `<div class="row" style="--c:${g0.c}"><span class="plate${g0.y?" y":""}">${esc(t.name.charAt(0))}</span>
       <span class="tx"><span class="t1">${esc(t.name)}</span><span class="t2">${t2}</span></span>
       <button class="link" style="color:var(--red)" data-act="deltpl" data-id="${t.id}">Eliminar</button></div>`;
@@ -1931,12 +1939,17 @@ document.addEventListener("click", e=>{
       unlockAudio();
       const j = +b.dataset.set, x = en.sets[j];
       if (x.ok){ x.ok = false; delete x.pr; for (let k=j+1;k<en.sets.length;k++) evalPR(a, slot, k); persist(a.id); render(); break; }
+      // Si la serie anterior ya está hecha, se usan sus valores; si no, los de la última vez
+      const prevSet = j > 0 && en.sets[j-1].ok ? en.sets[j-1] : null;
       const last = lastUse(en.name, a.id, a.gym||"");
-      const p = last ? (last.sets[Math.min(j, last.sets.length-1)] || {}) : {};
+      const p = prevSet ? {kg:prevSet.kg, r:prevSet.r} : last ? (last.sets[Math.min(j, last.sets.length-1)] || {}) : {};
       if (String(x.kg).trim() === "" && p.kg !== undefined) x.kg = p.kg;
       if (String(x.r).trim() === "" && p.r !== undefined) x.r = p.r;
       if (String(x.r).trim() === ""){ toast("Anota las repeticiones"); const inp = app.querySelector(`[data-slot="${slot}"][data-set="${j}"][data-f="r"]`); if (inp) inp.focus(); break; }
       x.ok = true;
+      // La siguiente serie queda con el mismo peso y repeticiones, lista para marcar
+      const nx = en.sets[j+1];
+      if (nx && !nx.ok && String(nx.kg).trim() === "" && String(nx.r).trim() === ""){ nx.kg = x.kg; nx.r = x.r; }
       const pr = evalPR(a, slot, j);
       for (let k=j+1;k<en.sets.length;k++) if (en.sets[k].ok) evalPR(a, slot, k);
       if (isComplete(en)) openCards[slot] = false;
@@ -1949,7 +1962,7 @@ document.addEventListener("click", e=>{
       const p = last ? (last.sets[Math.min(j, last.sets.length-1)] || {}) : null; if (!p) break;
       x.kg = p.kg; x.r = p.r; if (x.ok) evalPR(a, slot, j); persist(a.id); render(); break;
     }
-    case "addset": { const l = en.sets[en.sets.length-1]; en.sets.push({kg:l?l.kg:"", r:""}); openCards[slot] = true; persist(a.id); render(); break; }
+    case "addset": { const l = en.sets[en.sets.length-1]; en.sets.push({kg:l?l.kg:"", r:l?l.r:""}); openCards[slot] = true; persist(a.id); render(); break; }
     case "rmset": en.sets.pop(); persist(a.id); render(); break;
     case "noteedit": noteEdit = slot; render(); { const t = document.getElementById("mnote"); if (t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } break;
     case "notedone": noteEdit = null; render(); break;
