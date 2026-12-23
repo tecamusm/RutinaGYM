@@ -308,6 +308,32 @@ nav.tabs .dot{position:absolute;top:8px;left:calc(50% + 11px);width:8px;height:8
 .popts .acts{display:flex;flex-wrap:wrap;gap:4px 18px;padding:6px 14px 8px}
 .popts .inline{padding:0 14px 10px;margin-top:4px}
 .lock{font-size:12px;font-weight:600;color:var(--ink2);background:var(--fill);border-radius:6px;padding:2px 7px;flex:none}
+.grprow{display:flex;align-items:center}
+.grprow .grp{flex:1;min-width:0}
+.gadd{flex:none;margin-right:12px;height:32px;padding:0 12px;border-radius:999px;background:var(--fill);color:var(--blue);font-weight:600;font-size:14px}
+.tag.ttype.comp{background:var(--fill);color:var(--ink)}
+.tag.ttype.iso{background:none;box-shadow:inset 0 0 0 1px var(--ink3);color:var(--ink2)}
+.typehead{display:flex;align-items:baseline;gap:8px;margin:18px 4px 2px}
+.typehead b{font-size:15px}
+.typehead+.foot{margin:0 4px 8px}
+.exhead p .tag{vertical-align:1px}
+.tchoice{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px;margin-top:-4px}
+.tchoice.one{grid-template-columns:1fr}
+.tchoice button{text-align:left;padding:9px 11px;border-radius:12px;background:var(--fill2);box-shadow:inset 0 0 0 1px var(--sep);min-width:0}
+.tchoice button.on{background:var(--fill);background:color-mix(in srgb,var(--c) 12%,transparent);box-shadow:inset 0 0 0 2px var(--c)}
+.tchoice .k{display:block;font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
+.tchoice b{display:block;font-size:14px;font-weight:600;line-height:1.25;margin-top:2px}
+.tchoice small{display:block;font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.excard.dim{opacity:.72}
+.excard.dim.done{opacity:1}
+.rh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--c);margin:0 4px 8px}
+.y .rh{color:var(--ink)}
+.oh{font-size:13px;font-weight:600;color:var(--ink2);margin:16px 4px 8px}
+.exhead p.hint{font-size:13px;font-weight:600;margin-top:3px;display:flex;align-items:center;gap:4px}
+.exhead p.hint svg{width:14px;height:14px}
+.hint.up{color:var(--d4)}
+.hint.stall{color:var(--d8)}
+.hint.keep{color:var(--ink2)!important;font-weight:500!important}
 .toast{position:fixed;left:50%;top:calc(var(--pt) + 10px);transform:translate(-50%,-8px);max-width:calc(100% - 32px);background:var(--inv);color:var(--on-inv);padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:30;display:flex;gap:8px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast svg{color:var(--d3)}
@@ -422,34 +448,148 @@ const GROUP_OF = {"Pecho superior":"pecho","Pecho completo":"pecho","Pecho infer
   "Abdominales":"core"};
 // Músculos que tenían otro nombre en días anteriores o que agregaste tú
 const PARTS = [
-  {g:"pecho", m:"Pecho superior", sub:"Haz clavicular", o:[["Press inclinado con mancuernas","Mancuernas"],["Press inclinado con barra","Barra"],["Press inclinado en máquina","Máquina"],["Cruce de poleas de abajo hacia arriba","Polea"]]},
-  {g:"pecho", m:"Pecho medio", sub:"Haz esternal", o:[["Press de pecho en máquina","Máquina"],["Press banca plano con barra","Barra"],["Press plano con mancuernas","Mancuernas"],["Press plano en máquina Smith","Máquina"],["Pec fly en máquina","Máquina"],["Aperturas con mancuernas","Mancuernas"],["Cruce de poleas","Polea"]]},
-  {g:"pecho", m:"Pecho inferior", sub:"Haz abdominal", o:[["Fondos asistidos","Máquina","Anota el peso de asistencia: menos kg es más difícil"],["Fondos en paralelas","Peso corporal"],["Cruce de poleas de arriba hacia abajo","Polea"],["Press declinado con barra","Barra"]]},
-  {g:"espalda", m:"Dorsal ancho", sub:"Amplitud de la espalda", o:[["Jalón al pecho","Polea"],["Jalón con agarre neutro","Polea"],["Jalón unilateral en polea","Polea"],["Dominadas asistidas","Máquina","Menos kg de asistencia es más difícil"],["Dominadas","Peso corporal"],["Pullover en polea","Polea"],["Pullover con mancuerna","Mancuernas"],["Pullover en máquina","Máquina"]]},
-  {g:"espalda", m:"Espalda media", sub:"Romboides y trapecio medio", o:[["Remo unilateral en máquina","Máquina"],["Remo sentado en polea","Polea"],["Remo en máquina con apoyo de pecho","Máquina"],["Remo con mancuerna a una mano","Mancuernas"],["Remo unilateral en polea baja","Polea"],["Remo con barra","Barra"]]},
-  {g:"espalda", m:"Trapecio superior", sub:"Parte alta, hacia el cuello", o:[["Encogimientos con mancuernas","Mancuernas"],["Encogimientos con barra","Barra"],["Encogimientos en máquina Smith","Máquina"]]},
-  {g:"espalda", m:"Lumbar", sub:"Erectores de la columna", o:[["Extensión lumbar en máquina","Máquina"],["Hiperextensiones en banco 45°","Peso corporal"],["Peso muerto rumano con barra","Barra","Más exigente: empieza liviano"]]},
-  {g:"hombros", m:"Hombro anterior", sub:"Deltoides frontal", o:[["Press de hombro con mancuernas","Mancuernas"],["Press militar con barra","Barra"],["Press de hombro en máquina","Máquina"],["Elevaciones frontales con mancuernas","Mancuernas"],["Elevaciones frontales en polea","Polea"]]},
-  {g:"hombros", m:"Hombro lateral", sub:"Deltoides medio", o:[["Elevaciones laterales en polea","Polea"],["Elevaciones laterales con mancuernas","Mancuernas"],["Elevaciones laterales en máquina","Máquina"]]},
-  {g:"hombros", m:"Hombro posterior", sub:"Deltoides trasero", o:[["Pec deck invertido","Máquina"],["Face pull","Polea"],["Pájaros con mancuernas","Mancuernas"],["Aperturas inversas en polea","Polea"]]},
-  {g:"biceps", m:"Bíceps cabeza larga", sub:"Parte externa", o:[["Curl en banco inclinado","Mancuernas"],["Curl bayesiano en polea","Polea"],["Curl alterno con mancuernas","Mancuernas"]]},
-  {g:"biceps", m:"Bíceps cabeza corta", sub:"Parte interna", o:[["Curl con barra EZ","Barra"],["Curl predicador en máquina","Máquina"],["Curl en polea baja","Polea"],["Curl concentrado","Mancuernas"]]},
-  {g:"biceps", m:"Braquial", sub:"Braquial y braquiorradial", o:[["Curl martillo","Mancuernas"],["Curl martillo con cuerda en polea","Polea"],["Curl invertido con barra EZ","Barra"]]},
-  {g:"triceps", m:"Tríceps cabeza larga", sub:"Con el brazo sobre la cabeza", o:[["Press francés con barra EZ","Barra"],["Press francés con mancuernas","Mancuernas"],["Extensión sobre la cabeza en polea","Polea"]]},
-  {g:"triceps", m:"Tríceps cabeza lateral", sub:"Parte externa", o:[["Extensión de tríceps en polea","Polea"],["Fondos en máquina","Máquina"],["Press cerrado con barra","Barra"]]},
-  {g:"triceps", m:"Tríceps cabeza medial", sub:"Parte profunda", o:[["Extensión en polea con agarre invertido","Polea"],["Extensión unilateral en polea","Polea"],["Patada de tríceps con mancuerna","Mancuernas"]]},
-  {g:"piernas", m:"Cuádriceps", sub:"Parte delantera del muslo", o:[["Leg press unilateral","Máquina"],["Leg press","Máquina"],["Sentadilla hack","Máquina"],["Extensión de cuádriceps","Máquina"],["Sentadilla con barra","Barra"],["Sentadilla búlgara","Mancuernas"]]},
-  {g:"piernas", m:"Glúteos", sub:"Glúteo mayor", o:[["Hip thrust con barra","Barra"],["Hip thrust en máquina","Máquina"],["Patada de glúteo en polea","Polea"]]},
-  {g:"piernas", m:"Isquiotibiales", sub:"Parte trasera del muslo", o:[["Curl femoral sentado","Máquina"],["Curl femoral acostado","Máquina"],["Peso muerto rumano con mancuernas","Mancuernas"]]},
-  {g:"piernas", m:"Aductores", sub:"Parte interna del muslo", o:[["Aductores en máquina","Máquina"],["Aducción en polea","Polea"],["Sentadilla sumo con mancuerna","Mancuernas"]]},
-  {g:"piernas", m:"Abductores", sub:"Glúteo medio", o:[["Abductores en máquina","Máquina"],["Abducción en polea","Polea"]]},
-  {g:"piernas", m:"Gemelos", sub:"Pantorrilla, con la pierna estirada", o:[["Pantorrillas en máquina","Máquina"],["Pantorrillas en leg press","Máquina"],["Pantorrillas de pie con mancuernas","Mancuernas"],["Pantorrillas en máquina Smith","Máquina"]]},
-  {g:"piernas", m:"Sóleo", sub:"Pantorrilla, con la rodilla doblada", o:[["Pantorrillas sentado en máquina","Máquina"]]},
-  {g:"core", m:"Recto abdominal", sub:"Parte superior y media", o:[["Crunch en máquina","Máquina"],["Crunch en polea alta","Polea"],["Rueda abdominal","Peso corporal"]]},
-  {g:"core", m:"Abdomen inferior", sub:"Parte baja", o:[["Elevación de piernas colgado","Peso corporal"],["Elevación de piernas en silla romana","Máquina"]]},
-  {g:"core", m:"Oblicuos", sub:"Costados", o:[["Crunch oblicuo en polea","Polea"],["Russian twist","Peso corporal"],["Plancha lateral","Peso corporal","En reps anota los segundos"]]},
-  {g:"core", m:"Core", sub:"Estabilidad del tronco", o:[["Plancha","Peso corporal","En reps anota los segundos"],["Pallof press en polea","Polea"]]}
+  {g:"pecho", m:"Pecho superior", sub:"Haz clavicular", o:[
+    ["Press inclinado con mancuernas","Mancuernas","","C","hombro anterior y tríceps"],
+    ["Press inclinado con agarre neutro","Mancuernas","Palmas enfrentadas, cuida el hombro","C","hombro anterior y más tríceps"],
+    ["Press inclinado con barra","Barra","","C","hombro anterior y tríceps"],
+    ["Press inclinado en máquina","Máquina","","C","hombro anterior y tríceps"],
+    ["Cruce de poleas de abajo hacia arriba","Polea","","A"],
+    ["Aperturas inclinadas con mancuernas","Mancuernas","","A"]]},
+  {g:"pecho", m:"Pecho medio", sub:"Haz esternal", o:[
+    ["Press de pecho en máquina","Máquina","","C","hombro anterior y tríceps"],
+    ["Press banca plano con barra","Barra","","C","hombro anterior y tríceps"],
+    ["Press plano con mancuernas","Mancuernas","","C","hombro anterior y tríceps"],
+    ["Press plano con agarre neutro","Mancuernas","Palmas enfrentadas, cuida el hombro","C","hombro anterior y más tríceps"],
+    ["Press plano en máquina Smith","Máquina","","C","hombro anterior y tríceps"],
+    ["Flexiones","Peso corporal","","C","hombro anterior, tríceps y core"],
+    ["Pec fly en máquina","Máquina","","A"],
+    ["Aperturas con mancuernas","Mancuernas","","A"],
+    ["Cruce de poleas","Polea","","A"]]},
+  {g:"pecho", m:"Pecho inferior", sub:"Haz abdominal", o:[
+    ["Fondos asistidos","Máquina","Anota el peso de asistencia: menos kg es más difícil","C","tríceps y hombro anterior"],
+    ["Fondos en paralelas","Peso corporal","","C","tríceps y hombro anterior"],
+    ["Press declinado con barra","Barra","","C","tríceps"],
+    ["Press declinado en máquina","Máquina","","C","tríceps"],
+    ["Cruce de poleas de arriba hacia abajo","Polea","","A"]]},
+  {g:"espalda", m:"Dorsal ancho", sub:"Amplitud de la espalda", o:[
+    ["Jalón al pecho","Polea","","C","bíceps y espalda media"],
+    ["Jalón con agarre neutro","Polea","","C","braquial y espalda media"],
+    ["Jalón unilateral en polea","Polea","","C","bíceps"],
+    ["Dominadas asistidas","Máquina","Menos kg de asistencia es más difícil","C","bíceps y espalda media"],
+    ["Dominadas","Peso corporal","","C","bíceps, espalda media y core"],
+    ["Pullover en polea","Polea","","A"],
+    ["Pullover con mancuerna","Mancuernas","","A"],
+    ["Pullover en máquina","Máquina","","A"],
+    ["Jalón con brazos rectos en polea","Polea","","A"]]},
+  {g:"espalda", m:"Espalda media", sub:"Romboides y trapecio medio", o:[
+    ["Remo unilateral en máquina","Máquina","","C","dorsal y bíceps"],
+    ["Remo sentado en polea","Polea","","C","dorsal y bíceps"],
+    ["Remo en máquina con apoyo de pecho","Máquina","","C","dorsal y bíceps"],
+    ["Remo con mancuerna a una mano","Mancuernas","","C","dorsal y bíceps"],
+    ["Remo unilateral en polea baja","Polea","","C","dorsal y bíceps"],
+    ["Remo con barra","Barra","","C","dorsal, bíceps y lumbar"],
+    ["Retracción escapular en polea","Polea","Brazos estirados, solo juntas las escápulas","A"]]},
+  {g:"espalda", m:"Trapecio superior", sub:"Parte alta, hacia el cuello", o:[
+    ["Encogimientos con mancuernas","Mancuernas","","A"],
+    ["Encogimientos con barra","Barra","","A"],
+    ["Encogimientos en máquina Smith","Máquina","","A"]]},
+  {g:"espalda", m:"Lumbar", sub:"Erectores de la columna", o:[
+    ["Extensión lumbar en máquina","Máquina","","A"],
+    ["Hiperextensiones en banco 45°","Peso corporal","","A"],
+    ["Peso muerto rumano con barra","Barra","Más exigente: empieza liviano","C","isquiotibiales y glúteos"]]},
+  {g:"hombros", m:"Hombro anterior", sub:"Deltoides frontal", o:[
+    ["Press de hombro con mancuernas","Mancuernas","","C","hombro lateral y tríceps"],
+    ["Press militar con barra","Barra","","C","hombro lateral, tríceps y core"],
+    ["Press de hombro en máquina","Máquina","","C","hombro lateral y tríceps"],
+    ["Press Arnold","Mancuernas","","C","hombro lateral y tríceps"],
+    ["Elevaciones frontales con mancuernas","Mancuernas","","A"],
+    ["Elevaciones frontales en polea","Polea","","A"]]},
+  {g:"hombros", m:"Hombro lateral", sub:"Deltoides medio", o:[
+    ["Elevaciones laterales en polea","Polea","","A"],
+    ["Elevaciones laterales con mancuernas","Mancuernas","","A"],
+    ["Elevaciones laterales en máquina","Máquina","","A"],
+    ["Remo al mentón en polea","Polea","","C","trapecio superior"]]},
+  {g:"hombros", m:"Hombro posterior", sub:"Deltoides trasero", o:[
+    ["Pec deck invertido","Máquina","","A"],
+    ["Pájaros con mancuernas","Mancuernas","","A"],
+    ["Aperturas inversas en polea","Polea","","A"],
+    ["Face pull","Polea","","C","trapecio medio y manguito rotador"]]},
+  {g:"biceps", m:"Bíceps cabeza larga", sub:"Parte externa", o:[
+    ["Curl en banco inclinado","Mancuernas","","A"],
+    ["Curl bayesiano en polea","Polea","","A"],
+    ["Curl alterno con mancuernas","Mancuernas","","A"]]},
+  {g:"biceps", m:"Bíceps cabeza corta", sub:"Parte interna", o:[
+    ["Curl con barra EZ","Barra","","A"],
+    ["Curl predicador en máquina","Máquina","","A"],
+    ["Curl en polea baja","Polea","","A"],
+    ["Curl concentrado","Mancuernas","","A"],
+    ["Dominadas supinas","Peso corporal","Palmas hacia ti","C","dorsal ancho"]]},
+  {g:"biceps", m:"Braquial", sub:"Braquial y braquiorradial", o:[
+    ["Curl martillo","Mancuernas","","A"],
+    ["Curl martillo con cuerda en polea","Polea","","A"],
+    ["Curl invertido con barra EZ","Barra","","A"]]},
+  {g:"triceps", m:"Tríceps cabeza larga", sub:"Con el brazo sobre la cabeza", o:[
+    ["Press francés con barra EZ","Barra","","A"],
+    ["Press francés con mancuernas","Mancuernas","","A"],
+    ["Extensión sobre la cabeza en polea","Polea","","A"]]},
+  {g:"triceps", m:"Tríceps cabeza lateral", sub:"Parte externa", o:[
+    ["Extensión de tríceps en polea","Polea","","A"],
+    ["Fondos en máquina","Máquina","","C","pecho inferior y hombro anterior"],
+    ["Press cerrado con barra","Barra","","C","pecho y hombro anterior"]]},
+  {g:"triceps", m:"Tríceps cabeza medial", sub:"Parte profunda", o:[
+    ["Extensión en polea con agarre invertido","Polea","","A"],
+    ["Extensión unilateral en polea","Polea","","A"],
+    ["Patada de tríceps con mancuerna","Mancuernas","","A"]]},
+  {g:"piernas", m:"Cuádriceps", sub:"Parte delantera del muslo", o:[
+    ["Leg press unilateral","Máquina","","C","glúteos e isquiotibiales"],
+    ["Leg press","Máquina","","C","glúteos e isquiotibiales"],
+    ["Sentadilla hack","Máquina","","C","glúteos"],
+    ["Sentadilla con barra","Barra","","C","glúteos, isquiotibiales y core"],
+    ["Sentadilla búlgara","Mancuernas","","C","glúteos"],
+    ["Extensión de cuádriceps","Máquina","","A"]]},
+  {g:"piernas", m:"Glúteos", sub:"Glúteo mayor", o:[
+    ["Hip thrust con barra","Barra","","C","isquiotibiales"],
+    ["Hip thrust en máquina","Máquina","","C","isquiotibiales"],
+    ["Patada de glúteo en polea","Polea","","A"]]},
+  {g:"piernas", m:"Isquiotibiales", sub:"Parte trasera del muslo", o:[
+    ["Curl femoral sentado","Máquina","","A"],
+    ["Curl femoral acostado","Máquina","","A"],
+    ["Peso muerto rumano con mancuernas","Mancuernas","","C","glúteos y lumbar"]]},
+  {g:"piernas", m:"Aductores", sub:"Parte interna del muslo", o:[
+    ["Aductores en máquina","Máquina","","A"],
+    ["Aducción en polea","Polea","","A"],
+    ["Sentadilla sumo con mancuerna","Mancuernas","","C","glúteos y cuádriceps"]]},
+  {g:"piernas", m:"Abductores", sub:"Glúteo medio", o:[
+    ["Abductores en máquina","Máquina","","A"],
+    ["Abducción en polea","Polea","","A"]]},
+  {g:"piernas", m:"Gemelos", sub:"Pantorrilla, con la pierna estirada", o:[
+    ["Pantorrillas en máquina","Máquina","","A"],
+    ["Pantorrillas en leg press","Máquina","","A"],
+    ["Pantorrillas de pie con mancuernas","Mancuernas","","A"],
+    ["Pantorrillas en máquina Smith","Máquina","","A"]]},
+  {g:"piernas", m:"Sóleo", sub:"Pantorrilla, con la rodilla doblada", o:[
+    ["Pantorrillas sentado en máquina","Máquina","","A"]]},
+  {g:"core", m:"Recto abdominal", sub:"Parte superior y media", o:[
+    ["Crunch en máquina","Máquina","","A"],
+    ["Crunch en polea alta","Polea","","A"],
+    ["Rueda abdominal","Peso corporal","","C","core y dorsal"]]},
+  {g:"core", m:"Abdomen inferior", sub:"Parte baja", o:[
+    ["Elevación de piernas colgado","Peso corporal","","A"],
+    ["Elevación de piernas en silla romana","Máquina","","A"]]},
+  {g:"core", m:"Oblicuos", sub:"Costados", o:[
+    ["Crunch oblicuo en polea","Polea","","A"],
+    ["Russian twist","Peso corporal","","A"],
+    ["Plancha lateral","Peso corporal","En reps anota los segundos","A"]]},
+  {g:"core", m:"Core", sub:"Estabilidad del tronco", o:[
+    ["Plancha","Peso corporal","En reps anota los segundos","C","todo el tronco"],
+    ["Pallof press en polea","Polea","","C","oblicuos y todo el tronco"]]}
 ];
+// Tipo de tus ejercicios propios ya guardados
+const CUSTOM_TYPE = {"remo-2-manos":["C","dorsal y bíceps"], "traccion-dorsal-fija":["C","bíceps y espalda media"], "lat-pulldown":["C","bíceps y espalda media"],
+  "jalon-al-pecho":["C","bíceps y espalda media"], "seated-row-plate":["C","dorsal y bíceps"], "remo-unilateral":["C","dorsal y bíceps"],
+  "decline-chest-press-plate":["C","tríceps"], "pecfly":["A"], "extension-sobre-cabeza":["A"], "press-hombre-platos":["C","hombro lateral y tríceps"],
+  "elevacion-lateral":["A"], "curl-martillo":["A"]};
+const TYPE_NAME = {C:"Compuesto", A:"Aislado"};
 // Nombres que se usaron antes y la parte anatómica a la que corresponden
 const ALIAS = {"Pecho":"Pecho medio","Pecho completo":"Pecho medio","Pecho (aperturas)":"Pecho medio",
   "Dorsales":"Dorsal ancho","Dorsales (aislado)":"Dorsal ancho","Dorsal y espalda media":"Espalda media",
@@ -616,8 +756,8 @@ function hasSets(e){ return filled(e).length>0; }
 function isAsst(name){ return /asistid/i.test(name||""); }
 function options(ex){
   const cat = MUSCLE_BY[slug(canon(ex.m))], src = cat ? cat.o : (ex.o || []);
-  const base = src.map(o=>({name:o[0],tool:o[1],note:o[2]||""}));
-  const cus = customsOf(ex.m).map(o=>({name:o.name,tool:o.tool,note:o.note||"",custom:true}))
+  const base = src.map(o=>({name:o[0],tool:o[1],note:o[2]||"",type:o[3]||"",also:o[4]||""}));
+  const cus = customsOf(ex.m).map(o=>{ const t = o.type ? [o.type] : (CUSTOM_TYPE[slug(o.name)]||[]); return {name:o.name,tool:o.tool,note:o.note||"",type:t[0]||"",also:t[1]||"",custom:true}; })
     .filter((o,i,arr)=>arr.findIndex(y=>slug(y.name)===slug(o.name))===i);
   return base.concat(cus.filter(c=>!base.some(b=>slug(b.name)===slug(c.name))));
 }
@@ -700,14 +840,18 @@ function nextDay(){
 // ---------- Acciones de datos ----------
 // Tus días de siempre, armados con las partes anatómicas. Se pueden borrar y crear otros
 const DEFAULT_TEMPLATES = [
-  {id:"t1", legacy:"d1", name:"Pecho, bíceps y abdominales", parts:["pecho-superior","pecho-medio","pecho-inferior","pecho-medio","biceps-cabeza-larga","braquial","recto-abdominal","abdomen-inferior"]},
-  {id:"t2", legacy:"d2", name:"Espalda y tríceps", parts:["espalda-media","dorsal-ancho","dorsal-ancho","lumbar","triceps-cabeza-lateral","triceps-cabeza-larga"]},
+  {id:"t1", legacy:"d1", name:"Pecho, bíceps y abdominales", parts:["pecho-superior","pecho-medio","pecho-inferior","biceps-cabeza-larga","braquial","recto-abdominal","abdomen-inferior"]},
+  {id:"t2", legacy:"d2", name:"Espalda y tríceps", parts:["espalda-media","dorsal-ancho","lumbar","triceps-cabeza-lateral","triceps-cabeza-larga"]},
   {id:"t3", legacy:"d3", name:"Piernas y hombros", parts:["cuadriceps","isquiotibiales","aductores","abductores","gemelos","hombro-lateral","hombro-anterior"]},
   {id:"t4", legacy:"d4", name:"Tren superior", parts:["pecho-medio","espalda-media","pecho-superior","dorsal-ancho","biceps-cabeza-corta","triceps-cabeza-larga","hombro-lateral"]}
 ];
 function tpls(){
   if (!Array.isArray(state.templates)) state.templates = DEFAULT_TEMPLATES.map(t=>({...t, parts:t.parts.slice()}));
   if ((state.tplv||0) < 2){ const t2 = state.templates.find(t=>t.id==="t2"); if (t2) t2.parts = t2.parts.filter(x=>x!=="hombro-posterior"); state.tplv = 2; }
+  // Un solo dorsal ancho en Espalda y tríceps
+  if (state.tplv < 3){ const t2 = state.templates.find(t=>t.id==="t2"); if (t2){ const i = t2.parts.indexOf("dorsal-ancho"), j = t2.parts.indexOf("dorsal-ancho", i+1); if (j > -1) t2.parts.splice(j, 1); } state.tplv = 3; }
+  // Un solo pecho medio en Pecho, bíceps y abdominales
+  if (state.tplv < 4){ const t1 = state.templates.find(t=>t.id==="t1"); if (t1){ const i = t1.parts.indexOf("pecho-medio"), j = t1.parts.indexOf("pecho-medio", i+1); if (j > -1) t1.parts.splice(j, 1); } state.tplv = 4; }
   return state.templates;
 }
 const tplParts = t => t.parts.filter(id=>MUSCLE_BY[id]);
@@ -718,10 +862,41 @@ function fillSuggestions(items, gym){
   items.forEach((it, idx)=>{
     if (it.ex) return; const m = MUSCLE_BY[it.part]; if (!m) return;
     const taken = items.filter((x,j)=>j!==idx && x.part===it.part && x.ex).map(x=>x.ex);
-    it.ex = [...new Set(lastChoices(m.m, gym).concat(options(m).map(o=>o.name)))].find(n=>!taken.includes(n)) || null;
+    const names = options(m).filter(o=>!it.type || o.type===it.type).map(o=>o.name);
+    it.ex = [...new Set(lastChoices(m.m, gym).filter(n=>names.includes(n)).concat(names))].find(n=>!taken.includes(n)) || null;
+  });
+}
+// Todas las partes de cada grupo; las que el entrenamiento repite (dos ejercicios de dorsal) van dos veces
+function itemsForGroups(groups){
+  const items = [];
+  groups.forEach(g=>{
+    const ms = MUSCLES.filter(x=>x.g===g);
+    ["C","A"].forEach(t=>ms.forEach(x=>{ if (options(x).some(o=>o.type===t)) items.push({part:x.id, type:t, ex:null}); }));
+    ms.forEach(x=>{ if (!options(x).some(o=>o.type==="C" || o.type==="A")) items.push({part:x.id, ex:null}); });
+  });
+  return items;
+}
+function missingTypes(a, part){
+  const m = MUSCLE_BY[part]; if (!m) return false;
+  const opts = options(m), have = sessKeys(a).filter(k=>(ref(a,k).ex||{}).id === part).map(k=>typeOfEntry(a,k));
+  return have.length === 0 || ["C","A"].some(t=>opts.some(o=>o.type===t) && !have.includes(t));
+}
+function typeOfEntry(a, k){ const e = a.entries[k]; return e && e.name ? (infoOf(ref(a,k).ex, e.name).type || "") : ""; }
+// Agrega las tarjetas que falten de una parte: una compuesta y una aislada
+function addPartTypes(a, part){
+  const m = MUSCLE_BY[part]; if (!m) return [];
+  const opts = options(m), have = sessKeys(a).filter(k=>(ref(a,k).ex||{}).id === part).map(k=>typeOfEntry(a,k));
+  const types = ["C","A"].filter(t=>opts.some(o=>o.type===t) && !have.includes(t));
+  if (!types.length) return [addPartNow(a, part)];
+  return types.map(t=>{
+    const k = addPart(a, "m:"+part), names = opts.filter(o=>o.type===t).map(o=>o.name);
+    const nm = lastChoices(m.m, a.gym||"").find(n=>names.includes(n)) || names[0];
+    chooseEx(a, k, nm, toolOf(part, nm)); openCards[k] = false; return k;
   });
 }
 function planGroups(items){ return [...new Set(items.map(it=>MUSCLE_BY[it.part]).filter(Boolean).map(m=>m.g))]; }
+function infoOf(m, name){ return options(m).find(o=>o.name===name) || {}; }
+const typeTag = o => o && o.type ? `<span class="tag ttype ${o.type==="A"?"iso":"comp"}">${TYPE_NAME[o.type]}</span>` : "";
 function toolOf(part, name){ const m = MUSCLE_BY[part]; return ((m ? options(m) : []).find(o=>o.name===name) || {tool:""}).tool; }
 function uniqueKey(a, base, also){ let k = base, n = 2; while (a.sel.includes(k) || also.includes(k)) k = base+"#"+(n++); return k; }
 function startPlan(p){
@@ -750,6 +925,16 @@ function applyPlan(a, p){
 }
 function planFromSession(a){
   return sessKeys(a).map(k=>({part: (ref(a,k).ex||{}).id, ex: a.entries[k].name, key:k, locked: hasSets(a.entries[k])})).filter(it=>it.part && MUSCLE_BY[it.part]);
+}
+function suggestFor(a, part, gym){
+  const m = MUSCLE_BY[part]; if (!m) return null;
+  const taken = sessKeys(a).filter(k=>(ref(a,k).ex||{}).id === part).map(k=>a.entries[k].name).filter(Boolean);
+  return [...new Set(lastChoices(m.m, gym).concat(options(m).map(o=>o.name)))].find(n=>!taken.includes(n)) || null;
+}
+function addPartNow(a, part){
+  const k = addPart(a, "m:"+part), nm = suggestFor(a, part, a.gym||"");
+  if (nm) chooseEx(a, k, nm, toolOf(part, nm));
+  openCards[k] = true; persist(a.id); return k;
 }
 function startTemplate(gym, t){
   const parts = tplParts(t); if (!parts.length) return;
@@ -783,10 +968,10 @@ function chooseEx(a, slot, name, tool){
   openCards[slot] = true;
   persist(a.id);
 }
-function addCustom(m, name, tool){
+function addCustom(m, name, tool, type){
   name = name.trim(); if (!name) return false;
   const list = state.custom[m] || (state.custom[m] = []);
-  if (!list.some(o=>o.name.toLowerCase()===name.toLowerCase())) list.push({name, tool});
+  if (!list.some(o=>o.name.toLowerCase()===name.toLowerCase())) list.push(type ? {name, tool, type} : {name, tool});
   persist("custom"); return true;
 }
 function isComplete(e){ return !!e && !!e.name && e.sets.length > 0 && e.sets.every(x=>x.ok); }
@@ -828,8 +1013,18 @@ function exCard(a, i, pos){
   const okN = e.sets.filter(x=>x.ok).length;
   const firstOpen = sessKeys(a).find(k=>!isComplete(a.entries[k]));
   const fromDay = DAYS[R.d] && R.d !== a.day && !DAYS[a.day].free ? `<small class="muted" style="font-size:13px;font-weight:500"> Día ${DAYS[R.d].n}</small>` : "";
-  const open = openCards[i] !== undefined ? openCards[i] : (!complete && i === firstOpen);
-  const sub = e.name ? `<p class="chosen">${esc(e.name)}</p>` : `<p>Elige cómo entrenarlo</p>`;
+  const open = !!openCards[i];
+  const lastClosed = e.name && !open && !e.sets.some(x=>x.ok) ? lastUse(e.name, a.id, a.gym||"") : null;
+  const allOpts = options(ex), hist = lastChoices(ex.m, g);
+  const pickOf = type => { const xs = allOpts.filter(o=>o.type===type); if (!xs.length) return null;
+    return xs.find(o=>o.name===e.name) || xs.find(o=>hist.includes(o.name) && o.name===hist.find(n=>xs.some(x=>x.name===n))) || xs[0]; };
+  const pc = pickOf("C"), pa = pickOf("A"), curInfo = e.name ? infoOf(ex, e.name) : {};
+  const chip = (o, k) => { if (!o) return ""; const on = o.name === e.name, lu = lastUse(o.name, a.id, g);
+    return `<button class="${on?"on":""}" data-act="pickType" data-slot="${i}" data-name="${esc(o.name)}" data-tool="${esc(o.tool)}" aria-pressed="${on}"><span class="k">${k}</span><b>${esc(o.name)}</b><small>${lu?"Última: "+esc(fmtSets(lu.sets)):"Sin registros aquí"}</small></button>`; };
+  const choices = "";
+  const ph = e.name && !complete ? progressHint(a, i) : null;
+  const sub = e.name ? `<p class="chosen">${esc(e.name)}</p>${lastClosed?`<p>Última vez: ${esc(fmtSets(lastClosed.sets))}</p>`:""}${ph?`<p class="hint ${ph.cls}">${ph.cls==="up"?icon("up"):""}${esc(ph.text)}</p>`:""}` : `<p>Elige cómo entrenarlo</p>`;
+  const myType = curInfo.type || "", sameBefore = sessKeys(a).slice(0, sessKeys(a).indexOf(String(i))).filter(k=>ref(a,k).ex === ex && typeOfEntry(a,k) === myType).length;
   const stateHtml = complete ? icon("check","sm") : (e.name ? `${okN}/${e.sets.length}` : pos);
   let body = "";
   if (open){
@@ -845,13 +1040,13 @@ function exCard(a, i, pos){
       const mainOpt = opts.find(o=>o.name===main) || {name:main, tool:""};
       const l = main ? lastUse(main, a.id, g) : null;
       body = `<div class="picks">${main?`<button class="pickmain tint" data-act="choose" data-slot="${i}" data-name="${esc(main)}" data-tool="${esc(mainOpt.tool)}">
-          <span class="tx"><b>${esc(main)}</b><small>${prev?"La que usaste la última vez":"Primera opción"}${l?". "+esc(fmtSets(l.sets)):""}</small></span>${icon("chev","sm")}</button>`:""}
+          <span class="tx"><b>${esc(main)}${typeTag(mainOpt)}</b><small>${prev?"La que usaste la última vez":"Primera opción"}${l?". "+esc(fmtSets(l.sets)):""}</small></span>${icon("chev","sm")}</button>`:""}
         <button class="pickalt" data-act="sheet" data-s="ex" data-slot="${i}">Ver ${opts.length} opciones</button></div>`;
     } else {
       const last = lastUse(e.name, a.id, g), other = last ? null : lastUse(e.name, a.id);
       const ph = j => last ? (last.sets[Math.min(j,last.sets.length-1)]||{}) : {};
       const note = (state.notes[g]||{})[e.name] || "";
-      const optNote = (options(R.ex).find(o=>o.name===e.name)||{}).note;
+      const oi = infoOf(R.ex, e.name), optNote = [oi.note, oi.type==="C" && oi.also ? "También trabaja "+oi.also : (oi.type==="A" ? "Aislado: solo esta parte" : "")].filter(Boolean).join(". ");
       const lastTxt = last ? `Última vez en ${esc(gymLabel(g))}, ${fmtShort(last.date)}: <b>${esc(fmtSets(last.sets))}</b>`
         : other ? `Primera vez aquí. En ${esc(gymLabel(other.gym))} (${fmtShort(other.date)}): ${esc(fmtSets(other.sets))}` : "Primera vez con este ejercicio";
       const rows = e.sets.map((x,j)=>{
@@ -878,7 +1073,8 @@ function exCard(a, i, pos){
     }
   }
   return `<section class="card excard${complete?" done":""}" data-card="${i}">
-    <button class="exhead" data-act="toggle" data-slot="${i}" aria-expanded="${open}"><span class="tx"><h3>${esc(ex.m)}${String(i).includes("#")?` <small class="muted" style="font-size:13px;font-weight:500">${String(i).split("#")[1]}</small>`:""}${fromDay}</h3>${sub}</span><span class="state">${stateHtml}</span></button>
+    <button class="exhead" data-act="toggle" data-slot="${i}" aria-expanded="${open}"><span class="tx"><h3>${esc(ex.m)}${sameBefore?` <small class="muted" style="font-size:13px;font-weight:500">${sameBefore+1}</small>`:""} ${typeTag(curInfo)}${fromDay}</h3>${sub}</span><span class="state">${stateHtml}</span></button>
+    ${choices}
     ${open?`<div class="exbody">${body}</div>`:""}</section>`;
 }
 
@@ -888,7 +1084,7 @@ function renderWorkout(a){
   const gyms = (a.gym && !state.gyms.includes(a.gym) ? [a.gym] : []).concat(state.gyms);
   app.innerHTML = `<div class="${sY(a).trim()}" style="${sCv(a)}">
     <header class="wbar">
-      <div class="wtop">${Array.isArray(a.groups)?`<button class="wback" data-act="editplan" data-m="exercises" aria-label="Volver a músculos y ejercicios">${icon("chevl","sm")}</button>`:""}<span class="plate sm">${esc(sN(a))}</span><h1>${esc(sessName(a))}</h1><button class="fin" data-act="sheet" data-s="finish">Terminar</button></div>
+      <div class="wtop">${!sessKeys(a).some(k=>hasSets(a.entries[k]))?`<button class="wback" data-act="backToList" aria-label="Elegir otro entrenamiento">${icon("chevl","sm")}</button>`:""}<span class="plate sm">${esc(sN(a))}</span><h1>${esc(sessName(a))}</h1><button class="fin" data-act="sheet" data-s="finish">Terminar</button></div>
       <div class="chips">
         <label class="chip">${icon("pin","sm")}<span>${esc(gymLabel(a.gym))}</span>${icon("chevd","sm")}
           <select id="sgym" aria-label="Sede">${gyms.map(x=>`<option ${x===a.gym?"selected":""}>${esc(x)}</option>`).join("")}${a.gym?"":`<option selected value="">Sin sede</option>`}</select></label>
@@ -900,16 +1096,78 @@ function renderWorkout(a){
       <div class="prog"><span style="width:${total?nDone/total*100:0}%"></span></div>
     </header>
     ${Array.isArray(a.groups) ? groupSections(a) : (vis.map((i,pos)=>exCard(a,i,pos+1)).join("") || `<div class="card empty">No hay músculos en este entrenamiento.</div>`)}
-    <div class="list addrow">${Array.isArray(a.groups)?`<button class="row blue" data-act="editplan" data-m="muscles"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Agregar o cambiar músculos</span></span></button>`:`<button class="row blue" data-act="sheet" data-s="addmuscle"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Agregar músculo</span></span></button>`}</div>
+    <div class="list addrow">${Array.isArray(a.groups)?`<button class="row blue" data-act="sheet" data-s="addpart"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Agregar músculo</span><span class="t2">Todos los grupos y sus partes</span></span></button>`:`<button class="row blue" data-act="sheet" data-s="addmuscle"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Agregar músculo</span></span></button>`}</div>
     <div class="endzone"><button class="btn btn-danger" data-act="discard">Descartar entrenamiento</button></div>
   </div>`;
+}
+
+// Cuántos ejercicios recomendar por grupo: [compuestos, aislados]
+const REC = {pecho:[2,1], espalda:[2,1], piernas:[1,3], hombros:[1,1], biceps:[0,2], triceps:[0,2], core:[0,2], otros:[0,2]};
+const RANGE = {C:[8,12], A:[10,15]};
+// Última fecha en que entrenaste cada parte (con series anotadas)
+function partDates(){
+  const out = {};
+  for (const s of doneSorted()) for (const k of Object.keys(s.entries)){
+    if (!hasSets(s.entries[k])) continue; const id = partOf(s, k);
+    if (id && !out[id]) out[id] = s.date;
+  }
+  return out;
+}
+// Elige qué tarjetas recomendar: lo que ya hiciste hoy, y luego las partes que llevas más días sin entrenar,
+// con preferencia por ejercicios que ya hiciste en esta sede. Primero compuestos, después aislados.
+function recommend(a, g, keys, pd){
+  const [nC, nA] = REC[g] || [0,2], total = nC + nA, today = parse(ymd(new Date()));
+  // Puntaje: días sin entrenar la parte (hasta 21) + bono si ya hiciste ese ejercicio en esta sede (15) o en otra (8)
+  const info = k => { const ex = ref(a,k).ex, e = a.entries[k], ld = pd[ex.id];
+    const days = ld ? Math.min(21, Math.round((today - parse(ld))/864e5)) : 7;
+    const known = !e.name ? 0 : lastUse(e.name, a.id, a.gym||"") ? 15 : lastUse(e.name, a.id) ? 8 : 0;
+    return {k, part:ex.id, t:typeOfEntry(a,k), score: days + known}; };
+  const chosen = keys.filter(k=>hasSets(a.entries[k])).map(info);
+  let cand = keys.filter(k=>!hasSets(a.entries[k])).map(info);
+  const pick = type => {
+    const quota = type === "C" ? nC : nA;
+    while (chosen.filter(c=>c.t===type).length < quota && chosen.length < total){
+      const pool = cand.filter(c=>c.t===type); if (!pool.length) break;
+      const best = pool.map(c=>({c, s:c.score - (chosen.some(x=>x.part===c.part) ? 8 : 0)})).sort((x,y)=>y.s-x.s)[0].c;
+      chosen.push(best); cand = cand.filter(c=>c!==best);
+    }
+  };
+  pick("C"); pick("A");
+  while (chosen.length < Math.min(total, keys.length) && cand.length){ const best = cand.sort((x,y)=>y.score-x.score)[0]; chosen.push(best); cand = cand.filter(c=>c!==best); }
+  const order = keys.slice();
+  return chosen.sort((x,y)=>(x.t==="A")-(y.t==="A") || order.indexOf(x.k)-order.indexOf(y.k)).map(c=>c.k);
+}
+// Sugerencia de progresión según tus últimas sesiones de ese ejercicio en esta sede
+function progressHint(a, k){
+  const e = a.entries[k]; if (!e || !e.name) return null;
+  const hist = [];
+  for (const s of doneSorted()){
+    if (s.id === a.id || (s.gym||"") !== (a.gym||"")) continue;
+    const x = Object.values(s.entries).find(x=>x.name === e.name && hasSets(x)); if (x) hist.push(filled(x));
+    if (hist.length === 3) break;
+  }
+  if (!hist.length) return null;
+  const [lo, hi] = RANGE[typeOfEntry(a,k)] || RANGE.C, asst = isAsst(e.name);
+  const top = sets => { const ks = sets.map(x=>num(x.kg)).filter(v=>!isNaN(v) && v > 0); return ks.length ? (asst ? Math.min(...ks) : Math.max(...ks)) : null; };
+  const reps = hist[0].map(x=>parseInt(x.r,10)||0), kg = top(hist[0]), tot = s => s.reduce((t,x)=>t+(parseInt(x.r,10)||0), 0);
+  if (hist.length === 3 && hist.every(s=>top(s) === kg) && tot(hist[0]) <= tot(hist[2]))
+    return {cls:"stall", text:"3 sesiones sin avanzar: prueba otra variante"};
+  const step = v => { const s = v <= 10 ? 1 : v <= 30 ? 2 : Math.max(2.5, Math.round(v*0.05*2)/2); return s; };
+  const r1 = v => Math.round(v*2)/2;
+  if (reps.every(r=>r >= hi)){
+    if (kg === null) return {cls:"up", text:`Ya haces ${hi} o más: agrega peso o una variante más difícil`};
+    if (asst) return {cls:"up", text:`Baja la asistencia a ${r1(Math.max(0, kg - step(kg)))} kg`};
+    return {cls:"up", text:`Sube a ${r1(kg + step(kg))} kg`};
+  }
+  if (reps.some(r=>r < lo)) return {cls:"keep", text: kg === null ? `Busca llegar a ${lo} repeticiones` : `Mantén ${kg} kg hasta llegar a ${lo} repeticiones`};
+  return {cls:"keep", text: kg === null ? `Suma repeticiones hasta ${hi}` : `Mantén ${kg} kg y suma repeticiones hasta ${hi}`};
 }
 
 function groupSections(a){
   const keys = sessKeys(a);
   const gs = a.groups.concat([...new Set(keys.map(k=>groupOf(ref(a,k).ex.m)))].filter(g=>!a.groups.includes(g)));
-  if (!gs.length) return `<div class="card empty">Agrega un grupo muscular para empezar.</div>`;
-  let pos = 0;
+  if (!gs.length) return `<div class="card empty">Aún no hay ejercicios.<br><button class="btn btn-blue" style="margin-top:12px" data-act="sheet" data-s="addpart">Agregar músculo</button></div>`;
+  let pos = 0; const pd = partDates();
   return gs.map(g=>{
     const Gg = G(g), mine = keys.filter(k=>groupOf(ref(a,k).ex.m) === g);
     const avail = MUSCLES.filter(x=>x.g===g), has = id => mine.some(k=>ref(a,k).ex && ref(a,k).ex.id === id);
@@ -920,9 +1178,14 @@ function groupSections(a){
     const rep = lp ? `<button class="rep tint" data-act="repparts" data-g="${g}">Repetir las de la última vez<small>${esc([...new Set(lp.keys.map(k=>partLabel(MUSCLE_BY[k.slice(2)].m)))].join(", "))}. ${fmtShort(lp.date)}</small></button>` : "";
     if (!mine.length) return "";
     const canDrop = !mine.some(k=>hasSets(a.entries[k]));
+    a.rec = a.rec || {};
+    if (!a.rec[g] || !a.rec[g].some(k=>mine.includes(k))){ a.rec[g] = recommend(a, g, mine, pd); saveLocal(); }
+    const rec = mine.filter(k=>a.rec[g].includes(k) || hasSets(a.entries[k])), rest = mine.filter(k=>!rec.includes(k));
     return `<section class="gsec${Gg.y?" y":""}" style="--c:${Gg.c}">
       <div class="gsec-h"><i></i><h2>${Gg.name}</h2>${canDrop?`<button class="link del" data-act="rmgroup" data-g="${g}">Quitar</button>`:""}</div>
-      ${mine.map(k=>exCard(a, k, ++pos)).join("")}</section>`;
+      ${rest.length?`<div class="rh">${icon("check","sm")}Recomendado para hoy</div>`:""}
+      ${rec.map(k=>exCard(a, k, ++pos)).join("")}
+      ${rest.length?`<div class="oh">Otras opciones, por si una máquina está ocupada</div>${rest.map(k=>exCard(a, k, ++pos).replace('class="card excard','class="card excard dim')).join("")}`:""}</section>`;
   }).join("");
 }
 
@@ -1010,6 +1273,7 @@ function renderSheet(){
     case "start": html = sheetStart(); break;
     case "ex": html = a ? sheetEx(a, sheet.slot) : ""; break;
     case "addmuscle": html = sheetAddMuscle(); break;
+    case "addpart": html = a ? sheetAddPart(a) : ""; break;
     case "newpart": html = sheetNewPart(sheet.name); break;
     case "finish": html = a ? sheetFinish(a) : ""; break;
     case "session": html = state.sessions[sheet.id] ? sheetSession(state.sessions[sheet.id]) : ""; break;
@@ -1102,6 +1366,23 @@ function sheetExercises(s){
     <div class="sc">${sections}</div>
     <div class="sfoot"><button class="btn btn-blue" data-act="planGo">${s.edit?"Guardar cambios":"Empezar entrenamiento"}${missing?` (${missing} sin ejercicio)`:""}</button></div>`;
 }
+function sheetAddPart(a){
+  const s = sheet; s.open = s.open || [];
+  const inSess = id => sessKeys(a).filter(k=>(ref(a,k).ex||{}).id === id).length;
+  const groups = GROUPS.filter(g=>MUSCLES.some(x=>x.g===g.id)).map(g=>{
+    const ms = MUSCLES.filter(x=>x.g===g.id), n = ms.reduce((t,x)=>t+inSess(x.id), 0), open = s.open.includes(g.id), ld = lastGroupDate(g.id);
+    const parts = open ? ms.map(x=>{ const c = inSess(x.id), lc = lastChoice(x.m, a.gym||"");
+        return `<button class="row" data-act="apadd" data-p="${x.id}"><span class="tx"><span class="t1">${esc(x.m)}</span><span class="t2">${c?(missingTypes(a, x.id)?`Ya tienes ${c}. Toca para agregar el otro tipo`:`Ya tienes ${c}. Toca para otro ejercicio`):esc([x.sub, lc].filter(Boolean).join(". "))}</span></span><span class="check">${icon("plus","sm")}</span></button>`; }).join("")
+      + (s.np === g.id ? `<div class="inline" style="padding:0 14px 12px"><input id="appartname" placeholder="Nombre de la parte" autocomplete="off" enterkeyhint="done"><button data-act="apNewPart" data-g="${g.id}">Agregar</button></div>`
+        : `<button class="row blue" data-act="apNp" data-g="${g.id}"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Nueva parte de ${g.name.toLowerCase()}</span></span></button>`) : "";
+    return `<div class="list${g.y?" y":""}" style="margin-bottom:8px;--c:${g.c}">
+      <div class="grprow"><button class="grp" data-act="apgrp" data-g="${g.id}" aria-expanded="${open}"><span class="plate sm${g.y?" y":""}">${g.name.charAt(0)}</span>
+        <span class="tx">${g.name}<small>${n?`${n} en este entrenamiento`:(ld?cap(daysAgo(ld)):"Sin registros")}</small></span>${icon("chev","sm chev")}</button>
+        ${ms.some(x=>missingTypes(a, x.id))?`<button class="gadd" data-act="apaddg" data-g="${g.id}">${n?"Agregar el resto":"Agregar todo"}</button>`:""}</div>
+      ${open?`<div class="sub">${parts}</div>`:""}</div>`;
+  }).join("");
+  return `${sheetHead("Agregar músculo", "\"Agregar todo\" suma todas sus partes. También puedes abrir el grupo y elegir una")}<div class="sc">${groups}</div>`;
+}
 function sheetHead2(title, sub){ return `<div class="sh-h"><div class="tx"><h2>${title}</h2>${sub?`<p>${sub}</p>`:""}</div></div>`; }
 function gymBlock(s, done){
   const gymChips = state.gyms.map(g=>`<button data-act="pickgym" data-gym="${esc(g)}" aria-pressed="${g===s.gym}">${icon("pin","sm")}${esc(g)}</button>`).join("")
@@ -1128,8 +1409,8 @@ function sheetTemplates(s, done){
       ${gymBlock(s, done)}
       <div class="ghead"><h3 class="mhead">Tus entrenamientos</h3>${tpls().length?`<button class="link" data-act="tpledit">${s.tedit?"Listo":"Editar"}</button>`:""}</div>
       <div class="list">${rows}
-        <button class="row blue" data-act="newmode"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Crear uno nuevo</span><span class="t2">Elige los grupos musculares</span></span>${icon("chev","sm chev")}</button></div>
-      <p class="foot" style="margin:8px 4px 0">Al empezar puedes quitar o agregar partes y cambiar los ejercicios.</p>
+        <button class="row blue" data-act="newmode"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Crear uno nuevo</span><span class="t2">Empieza vacío y agrega músculos en el momento</span></span>${icon("chev","sm chev")}</button></div>
+      <p class="foot" style="margin:8px 4px 0">Empieza con todos sus ejercicios a la vista. Eliges el orden según las máquinas libres, y puedes cambiar o agregar ejercicios.</p>
     </div>`;
 }
 
@@ -1138,23 +1419,30 @@ function sheetEx(a, i){
   const prev = lastChoice(ex.m, g), opts = options(R.ex);
   const tools = ["Todas"].concat(TOOLS.filter(t=>opts.some(o=>o.tool===t)));
   if (!tools.includes(exFilter)) exFilter = "Todas";
-  const list = opts.filter(o=>exFilter==="Todas" || o.tool===exFilter).map(o=>{
+  const row = o=>{
     const l = lastUse(o.name, a.id, g), cur = o.name === e.name;
-    const t2 = [o.name===prev?"La última vez":"", l?esc(fmtSets(l.sets)):"", o.custom?"Agregada por ti":""].filter(Boolean).join(". ");
+    const t2 = [o.type==="C" && o.also ? "También "+esc(o.also) : "", o.name===prev?"La última vez":"", l?esc(fmtSets(l.sets)):"", o.custom?"Agregada por ti":""].filter(Boolean).join(". ");
     return `<div class="optrow"><button class="row" data-act="choose" data-slot="${i}" data-name="${esc(o.name)}" data-tool="${esc(o.tool)}">
-      <span class="tx"><span class="t1">${esc(o.name)}</span><span class="t2"><span class="tag">${esc(o.tool)}</span>${t2}</span></span>
+      <span class="tx"><span class="t1">${esc(o.name)}</span><span class="t2" style="white-space:normal"><span class="tag">${esc(o.tool)}</span>${t2}</span></span>
       ${cur?`<span class="check">${icon("check")}</span>`:""}</button>
       <a class="vid" href="${yt(o.name+" técnica")}" target="_blank" rel="noopener" aria-label="Video de ${esc(o.name)}">${icon("play","fill")}</a></div>`;
-  }).join("");
+  };
+  const shown = opts.filter(o=>exFilter==="Todas" || o.tool===exFilter);
+  const block = (type, title, desc) => { const xs = shown.filter(o=>(o.type||"")===type); return xs.length ? `<div class="typehead"><b>${title}</b></div><p class="foot">${desc}</p><div class="list plain">${xs.map(row).join("")}</div>` : ""; };
+  const list = block("C", "Compuestos", "Trabajan esta parte junto con otros músculos. Permiten más peso.")
+    + block("A", "Aislados", "Se enfocan solo en esta parte. Menos peso y más control.")
+    + block("", "Otros", "Ejercicios que agregaste sin indicar el tipo.");
   const customs = customsOf(ex.m);
   const q = "ejercicios para "+ex.m+" gimnasio";
   return `${sheetHead(esc(ex.m), esc(ex.sub || "Elige cómo entrenarlo"))}
     <div class="sc">
       <div class="filters">${tools.map(t=>`<button data-act="exfilter" data-t="${t}" aria-pressed="${t===exFilter}">${t}</button>`).join("")}</div>
-      <div class="list plain">${list}</div>
+      ${list}
       <h3 class="mhead">Agregar uno propio</h3>
       <div class="card form"><input id="newname" placeholder="Nombre del ejercicio" autocomplete="off" enterkeyhint="done">
-        <div class="two"><select id="newtool" aria-label="Herramienta">${TOOLS.map(t=>`<option>${t}</option>`).join("")}</select><button class="btn btn-blue" style="height:44px" data-act="addcustom" data-slot="${i}">Agregar</button></div></div>
+        <div class="two"><select id="newtool" aria-label="Herramienta">${TOOLS.map(t=>`<option>${t}</option>`).join("")}</select>
+        <select id="newtype" aria-label="Tipo"><option value="C">Compuesto</option><option value="A">Aislado</option></select></div>
+        <button class="btn btn-blue" style="height:44px" data-act="addcustom" data-slot="${i}">Agregar</button></div>
       ${customs.length?`<h3 class="mhead">Tus ejercicios agregados</h3><div class="list plain">${customs.map(c=>`<div class="row"><span class="tx"><span class="t1">${esc(c.name)}</span></span><button class="link" style="color:var(--red)" data-act="delopt" data-m="${esc(c.key)}" data-name="${esc(c.name)}">Quitar</button></div>`).join("")}</div>`:""}
       <h3 class="mhead">Buscar ideas</h3>
       <div class="list plain">
@@ -1195,17 +1483,18 @@ function statTiles(st){
     <div class="stat"><b>${st.vol?fmtN(st.vol):"–"}</b><span>kg levantados</span></div></div>`;
 }
 function sessParts(a){ return sessKeys(a).map(k=>ref(a,k).ex).filter(x=>x && x.id && MUSCLE_BY[x.id]).map(x=>x.id); }
+function sessDone(a){ return sessKeys(a).filter(k=>hasSets(a.entries[k])).map(k=>(ref(a,k).ex||{}).id).filter(id=>id && MUSCLE_BY[id]); }
 function tplSave(a){
   if (!Array.isArray(a.groups)) return "";
-  const parts = sessParts(a); if (!parts.length) return "";
+  const parts = sessDone(a); if (!parts.length) return "";
   const t = a.tpl ? tpls().find(x=>x.id===a.tpl) : null;
   if (t){
-    if (t.parts.join() === parts.join()) return "";
-    return `<h3 class="mhead">Entrenamiento predefinido</h3><div class="list plain"><button class="row blue" data-act="updtpl"><span class="tx"><span class="t1">Actualizar "${esc(t.name)}"</span><span class="t2">Con las partes de hoy</span></span></button></div>`;
+    if ([...new Set(parts.map(id=>MUSCLE_BY[id].g))].sort().join() === tplGroups(t).slice().sort().join()) return "";
+    return `<h3 class="mhead">Entrenamiento predefinido</h3><div class="list plain"><button class="row blue" data-act="updtpl"><span class="tx"><span class="t1">Actualizar "${esc(t.name)}"</span><span class="t2">Con los grupos de hoy</span></span></button></div>`;
   }
   return `<h3 class="mhead">Guardar como entrenamiento predefinido</h3>
     <div class="inline" style="margin-top:0"><input id="tplname" value="${esc(sessName(a))}" aria-label="Nombre" autocomplete="off"><button data-act="savetpl">Guardar</button></div>
-    <p class="foot" style="margin:6px 4px 0">Aparecerá al empezar, con estas ${parts.length} partes.</p>`;
+    <p class="foot" style="margin:6px 4px 0">Aparecerá al empezar, con todas las partes de ${esc(joinNames([...new Set(parts.map(id=>G(MUSCLE_BY[id].g).name))]).toLowerCase())}.</p>`;
 }
 function sheetFinish(a){
   const st = stats(a);
@@ -1429,15 +1718,46 @@ document.addEventListener("click", e=>{
       renderSheet(); break;
     }
     case "start": sheet = {t:"start", mode:"list", gym: state.gyms.includes(state.lastGym) ? state.lastGym : state.gyms[0], items:[], open:[], gymForm:false, tedit:false}; renderSheet(); break;
-    case "newmode": Object.assign(sheet, {mode:"muscles", items:[], open:[], baseGroups:[], showAll:true, tpl:null, title:null, tedit:false, openItem:null}); renderSheet(); break;
+    case "newmode": {
+      if (!sheet.gym){ toast("Elige una sede"); return; }
+      if (sheet.replace && state.sessions[sheet.replace] && !state.sessions[sheet.replace].done) delete state.sessions[sheet.replace];
+      startSession(sheet.gym, []); sheet = {t:"addpart", open:[]}; renderSheet(); break;
+    }
+    case "backToList": {
+      if (sessKeys(a).some(k=>hasSets(a.entries[k]))) return;
+      sheet = {t:"start", mode:"list", gym:a.gym || state.gyms[0], items:[], open:[], gymForm:false, tedit:false, replace:a.id}; renderSheet(); break;
+    }
+    case "apgrp": { const g = b.dataset.g, i = sheet.open.indexOf(g); if (i >= 0) sheet.open.splice(i,1); else sheet.open.push(g); renderSheet(); break; }
+    case "apadd": {
+      const ks = addPartTypes(a, b.dataset.p), k = ks[0]; openCards[k] = true; persist(a.id); sheet = null; render();
+      const c = app.querySelector(`[data-card="${k}"]`); if (c) c.scrollIntoView({block:"center", behavior:"smooth"});
+      break;
+    }
+    case "apaddg": {
+      const ks = MUSCLES.filter(x=>x.g===b.dataset.g && missingTypes(a, x.id)).flatMap(x=>addPartTypes(a, x.id));
+      ks.forEach(k=>{ openCards[k] = false; }); persist(a.id); sheet = null; render(); toast(G(b.dataset.g).name+" agregado");
+      const c = ks[0] && app.querySelector(`[data-card="${ks[0]}"]`); if (c) c.scrollIntoView({block:"start", behavior:"smooth"});
+      break;
+    }
+    case "apNp": sheet.np = b.dataset.g; renderSheet(); { const n = document.getElementById("appartname"); if (n) n.focus(); } break;
+    case "apNewPart": {
+      const g = b.dataset.g, m = val("appartname"); if (!m){ document.getElementById("appartname").focus(); return; }
+      const r = state.routine, id = slug(canon(m));
+      r.hiddenM = (r.hiddenM||[]).filter(x=>x!==id);
+      if (!MUSCLE_BY[id]) r.muscles.push({m, g});
+      saveLocal(); buildMuscles();
+      const k = addPartNow(a, id); sheet = null; render(); toast("Parte agregada");
+      const c = app.querySelector(`[data-card="${k}"]`); if (c) c.scrollIntoView({block:"center", behavior:"smooth"});
+      break;
+    }
     case "planShowAll": sheet.showAll = true; renderSheet(); break;
     case "tpledit": sheet.tedit = !sheet.tedit; renderSheet(); break;
     case "starttpl": {
       if (!sheet.gym){ toast("Elige una sede"); return; }
       const t = tpls().find(x=>x.id===b.dataset.id); if (!t) break;
-      // Primero los músculos (ya marcados), después los ejercicios
-      const items = tplParts(t).map(part=>({part, ex:null}));
-      Object.assign(sheet, {mode:"muscles", items, open:planGroups(items), baseGroups:planGroups(items), showAll:false, tpl:t.id, title:t.name, openItem:null}); renderSheet(); break;
+      // Empieza directo con todos sus ejercicios sugeridos; se cambian dentro del entrenamiento
+      const items = itemsForGroups(tplGroups(t)); fillSuggestions(items, sheet.gym);
+      startPlan({gym:sheet.gym, items, tpl:t.id, title:t.name, replace:sheet.replace}); break;
     }
     case "planToList": { if (sheet.edit){ sheet.replace = sheet.edit; sheet.edit = null; } sheet.mode = "list"; sheet.showAll = false; renderSheet(); break; }
     case "planToMuscles": sheet.mode = "muscles"; sheet.openItem = null; if (!sheet.open.length) sheet.open = planGroups(sheet.items); renderSheet(); break;
@@ -1499,10 +1819,10 @@ document.addEventListener("click", e=>{
     }
     case "savetpl": {
       const nm = val("tplname") || sessName(a), id = "t"+Date.now().toString(36);
-      tpls().push({id, name:nm, parts:sessParts(a)}); a.tpl = id; a.title = nm;
+      tpls().push({id, name:nm, parts:sessDone(a)}); a.tpl = id; a.title = nm;
       persist(a.id); renderSheet(); render(); toast("Guardado en tus entrenamientos"); break;
     }
-    case "updtpl": { const t = tpls().find(x=>x.id===a.tpl); if (t){ t.parts = sessParts(a); saveLocal(); renderSheet(); toast("Entrenamiento actualizado"); } break; }
+    case "updtpl": { const t = tpls().find(x=>x.id===a.tpl); if (t){ t.parts = sessDone(a); saveLocal(); renderSheet(); toast("Entrenamiento actualizado"); } break; }
     case "pickgym": sheet.gym = b.dataset.gym; sheet.gymForm = false; renderSheet(); break;
     case "newgymform": sheet.gymForm = true; renderSheet(); { const n = document.getElementById("newgym"); if (n) n.focus(); } break;
     case "addgym": {
@@ -1579,11 +1899,21 @@ document.addEventListener("click", e=>{
       const c = app.querySelector(`[data-card="${slot}"]`); if (c) c.scrollIntoView({block:"nearest", behavior:"smooth"});
       break;
     }
+    case "pickType": {
+      const en0 = a.entries[slot], nm = b.dataset.name, tl = b.dataset.tool;
+      if (en0.name === nm){ openCards[slot] = !openCards[slot]; render(); break; }
+      if (en0.sets.some(x=>x.ok)){
+        const k = addPart(a, "m:"+ref(a, slot).ex.id); chooseEx(a, k, nm, tl); openCards[k] = true; persist(a.id); render(); toast(nm+" agregado como otro ejercicio");
+        const c = app.querySelector(`[data-card="${k}"]`); if (c) c.scrollIntoView({block:"nearest", behavior:"smooth"});
+        break;
+      }
+      en0.sets = []; chooseEx(a, slot, nm, tl); openCards[slot] = true; persist(a.id); render(); break;
+    }
     case "exfilter": exFilter = b.dataset.t; renderSheet(); break;
     case "addcustom": {
-      const m = ref(a, slot).ex.m, nm = val("newname"), tl = document.getElementById("newtool").value;
+      const m = ref(a, slot).ex.m, nm = val("newname"), tl = document.getElementById("newtool").value, ty = document.getElementById("newtype").value;
       if (!nm){ document.getElementById("newname").focus(); return; }
-      addCustom(m, nm, tl); chooseEx(a, slot, nm, tl); sheet = null; render(); toast("Ejercicio agregado"); break;
+      addCustom(m, nm, tl, ty); chooseEx(a, slot, nm, tl); sheet = null; render(); toast("Ejercicio agregado"); break;
     }
     case "delopt": {
       if (!armed(b, "¿Quitar?")) return;
@@ -1662,7 +1992,7 @@ document.addEventListener("input", e=>{
 });
 document.addEventListener("change", e=>{
   const t = e.target, a = active();
-  if (t.id === "sgym" && a){ a.gym = t.value; state.lastGym = t.value; reevalAll(a); persist(a.id); render(); toast("Sede: "+gymLabel(t.value)); return; }
+  if (t.id === "sgym" && a){ a.gym = t.value; delete a.rec; state.lastGym = t.value; reevalAll(a); persist(a.id); render(); toast("Sede: "+gymLabel(t.value)); return; }
   if (t.id === "sdate" && a){ if (t.value){ a.date = t.value; persist(a.id); render(); } return; }
   if (t.id === "sessgym"){ const s = state.sessions[t.dataset.id]; if (s){ s.gym = t.value; persist(s.id); render(); toast("Sede actualizada"); } return; }
   if (t.id === "importfile" && t.files[0]){
@@ -1685,7 +2015,7 @@ document.addEventListener("change", e=>{
 });
 document.addEventListener("keydown", e=>{
   if (e.key === "Escape" && sheet){ sheet = null; renderSheet(); return; }
-  const map = {newgym:"addgym", newname:"addcustom", newmuscle:"newmuscle", newpart:"newpart", tplname:"savetpl", planpartname:"planNewPart", planexname:"planCustom"};
+  const map = {appartname:"apNewPart", newgym:"addgym", newname:"addcustom", newmuscle:"newmuscle", newpart:"newpart", tplname:"savetpl", planpartname:"planNewPart", planexname:"planCustom"};
   if (e.key === "Enter" && map[e.target.id]){ e.preventDefault(); const btn = document.querySelector(`[data-act="${map[e.target.id]}"]`); if (btn) btn.click(); }
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ tick(); keepAwake(!!active() && view === "train"); } });
