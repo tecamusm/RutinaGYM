@@ -707,8 +707,9 @@ function lastParts(g, excludeId){
 }
 function lastGroupDate(g){ const s = doneSorted().find(x=>sessGroupIds(x).includes(g)); return s ? s.date : null; }
 const sOld = s => DAYS[s.day] && !DAYS[s.day].free;
-const sCv = s => "--c:" + (sOld(s) ? DAYS[s.day].c : sessGroup(s).c);
-const sY = s => (sOld(s) ? DAYS[s.day].y : sessGroup(s).y) ? " y" : "";
+const sTpl = s => s.tpl ? tpls().find(t=>t.id===s.tpl) : null;
+const sCv = s => "--c:" + (sOld(s) ? DAYS[s.day].c : sTpl(s) ? tplColor(sTpl(s)).c : sessGroup(s).c);
+const sY = s => (sOld(s) ? DAYS[s.day].y : sTpl(s) ? tplColor(sTpl(s)).y : sessGroup(s).y) ? " y" : "";
 const sN = s => sOld(s) ? DAYS[s.day].n : sessName(s).charAt(0);
 
 function migrate(){
@@ -850,6 +851,15 @@ const DEFAULT_TEMPLATES = [
   {id:"t6", name:"Pull", parts:["dorsal-ancho","espalda-media","biceps-cabeza-corta","braquial"]},
   {id:"t7", name:"Legs", parts:["cuadriceps","isquiotibiales","gluteos","gemelos"]}
 ];
+// Un color distinto para cada entrenamiento guardado. Los cuatro primeros mantienen el color de tus días de antes
+const TPL_COLORS = [{c:"var(--d1)"},{c:"var(--d2)"},{c:"var(--d3)",y:true},{c:"var(--d4)"},{c:"var(--d5)"},{c:"var(--d8)"},{c:"var(--d6)"},
+  {c:"#C2407E"},{c:"#0E8FC2"},{c:"#8D6E3F"},{c:"#5B6B7A"},{c:"#9A3FB5"}];
+const TPL_CI = {t1:0, t2:1, t3:2, t4:3, t5:4, t6:5, t7:6};
+function assignColors(list){
+  list.forEach(t=>{ if (t.ci === undefined && TPL_CI[t.id] !== undefined && !list.some(x=>x.ci === TPL_CI[t.id])) t.ci = TPL_CI[t.id]; });
+  list.forEach(t=>{ if (t.ci === undefined){ let i = 0; while (list.some(x=>x.ci === i) && i < TPL_COLORS.length - 1) i++; t.ci = i; } });
+}
+const tplColor = t => TPL_COLORS[(t && t.ci || 0) % TPL_COLORS.length];
 function tpls(){
   if (!Array.isArray(state.templates)) state.templates = DEFAULT_TEMPLATES.map(t=>({...t, parts:t.parts.slice()}));
   if ((state.tplv||0) < 2){ const t2 = state.templates.find(t=>t.id==="t2"); if (t2) t2.parts = t2.parts.filter(x=>x!=="hombro-posterior"); state.tplv = 2; }
@@ -859,6 +869,7 @@ function tpls(){
   if (state.tplv < 4){ const t1 = state.templates.find(t=>t.id==="t1"); if (t1){ const i = t1.parts.indexOf("pecho-medio"), j = t1.parts.indexOf("pecho-medio", i+1); if (j > -1) t1.parts.splice(j, 1); } state.tplv = 4; }
   // Push, Pull y Legs
   if (state.tplv < 5){ ["t5","t6","t7"].forEach(id=>{ if (!state.templates.some(t=>t.id===id)){ const d = DEFAULT_TEMPLATES.find(t=>t.id===id); state.templates.push({...d, parts:d.parts.slice()}); } }); state.tplv = 5; }
+  if (state.templates.some(t=>t.ci === undefined)) assignColors(state.templates);
   return state.templates;
 }
 const tplParts = t => t.parts.filter(id=>MUSCLE_BY[id]);
@@ -1402,7 +1413,7 @@ function gymBlock(s, done){
 }
 function sheetTemplates(s, done){
   const rows = tpls().map(t=>{
-    const gs = tplGroups(t), g0 = G(gs[0]||"otros"), ld = tplLast(t), n = itemsForGroups(gs).length;
+    const gs = tplGroups(t), g0 = tplColor(t), ld = tplLast(t);
     const gn = joinNames(gs.map(g=>G(g).name));
     const t2 = `${gn.toLowerCase() !== t.name.toLowerCase() ? esc(gn)+". " : ""}${ld?cap(daysAgo(ld)):"Sin registros"}`;
     if (s.tedit) return `<div class="row" style="--c:${g0.c}"><span class="plate${g0.y?" y":""}">${esc(t.name.charAt(0))}</span>
@@ -1827,7 +1838,7 @@ document.addEventListener("click", e=>{
     }
     case "savetpl": {
       const nm = val("tplname") || sessName(a), id = "t"+Date.now().toString(36);
-      tpls().push({id, name:nm, parts:sessDone(a)}); a.tpl = id; a.title = nm;
+      tpls().push({id, name:nm, parts:sessDone(a)}); assignColors(tpls()); a.tpl = id; a.title = nm;
       persist(a.id); renderSheet(); render(); toast("Guardado en tus entrenamientos"); break;
     }
     case "updtpl": { const t = tpls().find(x=>x.id===a.tpl); if (t){ t.parts = sessDone(a); saveLocal(); renderSheet(); toast("Entrenamiento actualizado"); } break; }
