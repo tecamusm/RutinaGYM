@@ -289,6 +289,25 @@ nav.tabs .dot{position:absolute;top:8px;left:calc(50% + 11px);width:8px;height:8
 .partpick .rep{margin-top:12px;width:100%;min-height:46px;border-radius:12px;padding:8px 14px;text-align:left;font-size:15px;font-weight:600}
 .partpick .rep small{display:block;font-weight:500;font-size:13px;color:var(--ink2)}
 .gsec .excard{margin-bottom:10px}
+.sh-nav{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 0}
+.backb{height:34px;padding:0 12px 0 6px;border-radius:999px;background:var(--fill);color:var(--blue);display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:600}
+#sheet .sh-nav+.sh-h{padding-top:6px}
+.wback{flex:none;width:34px;height:34px;border-radius:50%;background:var(--fill);color:var(--blue);display:grid;place-items:center}
+.pitem{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;text-align:left;position:relative}
+.pitem+.pitem::before,.popts+.pitem::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--sep);transform:scaleY(.5)}
+.pitem .tx{flex:1;min-width:0}
+.pitem .t1{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
+.pitem .t2{display:block;font-size:17px;font-weight:600;color:var(--c);margin-top:1px}
+.y .pitem .t2,.pitem.y .t2{color:var(--ink)}
+.pitem .t3{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.pitem .chev{color:var(--ink3);transition:transform .2s}
+.pitem[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.popts{background:var(--fill2);padding:4px 0}
+.popts .row{min-height:48px}
+.popts .row .t1{font-size:16px}
+.popts .acts{display:flex;flex-wrap:wrap;gap:4px 18px;padding:6px 14px 8px}
+.popts .inline{padding:0 14px 10px;margin-top:4px}
+.lock{font-size:12px;font-weight:600;color:var(--ink2);background:var(--fill);border-radius:6px;padding:2px 7px;flex:none}
 .toast{position:fixed;left:50%;top:calc(var(--pt) + 10px);transform:translate(-50%,-8px);max-width:calc(100% - 32px);background:var(--inv);color:var(--on-inv);padding:11px 18px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:30;display:flex;gap:8px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast svg{color:var(--d3)}
@@ -525,6 +544,7 @@ function localKey(s, d, i){ return d === s.day ? String(i) : gkey(d, i); }
 // Nombre, color e inicial de un entrenamiento (los antiguos conservan el nombre de su día)
 function sessName(s){
   const D = DAYS[s.day]; if (D && !D.free) return D.name;
+  if (s.title) return s.title;
   if (Array.isArray(s.groups) && s.groups.length) return joinNames(s.groups.map(g=>G(g).name));
   const labels = [...new Set(sessKeys(s).map(k=>{ const r = ref(s,k); return r.ex ? labelOf(r.ex.m) : null; }).filter(Boolean))];
   return labels.length ? joinNames(labels) : "Entrenamiento";
@@ -678,10 +698,69 @@ function nextDay(){
 }
 
 // ---------- Acciones de datos ----------
-function startSession(gym, groups){
+// Tus días de siempre, armados con las partes anatómicas. Se pueden borrar y crear otros
+const DEFAULT_TEMPLATES = [
+  {id:"t1", legacy:"d1", name:"Pecho, bíceps y abdominales", parts:["pecho-superior","pecho-medio","pecho-inferior","pecho-medio","biceps-cabeza-larga","braquial","recto-abdominal","abdomen-inferior"]},
+  {id:"t2", legacy:"d2", name:"Espalda y tríceps", parts:["espalda-media","dorsal-ancho","dorsal-ancho","lumbar","triceps-cabeza-lateral","triceps-cabeza-larga"]},
+  {id:"t3", legacy:"d3", name:"Piernas y hombros", parts:["cuadriceps","isquiotibiales","aductores","abductores","gemelos","hombro-lateral","hombro-anterior"]},
+  {id:"t4", legacy:"d4", name:"Tren superior", parts:["pecho-medio","espalda-media","pecho-superior","dorsal-ancho","biceps-cabeza-corta","triceps-cabeza-larga","hombro-lateral"]}
+];
+function tpls(){
+  if (!Array.isArray(state.templates)) state.templates = DEFAULT_TEMPLATES.map(t=>({...t, parts:t.parts.slice()}));
+  if ((state.tplv||0) < 2){ const t2 = state.templates.find(t=>t.id==="t2"); if (t2) t2.parts = t2.parts.filter(x=>x!=="hombro-posterior"); state.tplv = 2; }
+  return state.templates;
+}
+const tplParts = t => t.parts.filter(id=>MUSCLE_BY[id]);
+const tplGroups = t => [...new Set(tplParts(t).map(id=>MUSCLE_BY[id].g))];
+function tplLast(t){ const s = doneSorted().find(x=>x.tpl===t.id || (t.legacy && x.day===t.legacy)); return s ? s.date : null; }
+// Sugiere un ejercicio para cada parte; si una parte se repite, uno distinto para cada una
+function fillSuggestions(items, gym){
+  items.forEach((it, idx)=>{
+    if (it.ex) return; const m = MUSCLE_BY[it.part]; if (!m) return;
+    const taken = items.filter((x,j)=>j!==idx && x.part===it.part && x.ex).map(x=>x.ex);
+    it.ex = [...new Set(lastChoices(m.m, gym).concat(options(m).map(o=>o.name)))].find(n=>!taken.includes(n)) || null;
+  });
+}
+function planGroups(items){ return [...new Set(items.map(it=>MUSCLE_BY[it.part]).filter(Boolean).map(m=>m.g))]; }
+function toolOf(part, name){ const m = MUSCLE_BY[part]; return ((m ? options(m) : []).find(o=>o.name===name) || {tool:""}).tool; }
+function uniqueKey(a, base, also){ let k = base, n = 2; while (a.sel.includes(k) || also.includes(k)) k = base+"#"+(n++); return k; }
+function startPlan(p){
+  if (p.replace && state.sessions[p.replace] && !state.sessions[p.replace].done) delete state.sessions[p.replace];
+  const items = p.items.filter(it=>MUSCLE_BY[it.part]); if (!items.length) return;
+  startSession(p.gym, planGroups(items), p.tpl ? {tpl:p.tpl, title:p.title} : {});
+  const a = active();
+  items.forEach(it=>{ const k = addPart(a, "m:"+it.part); if (it.ex) chooseEx(a, k, it.ex, toolOf(it.part, it.ex)); });
+  openCards = {}; persist(a.id); render(); window.scrollTo(0,0);
+}
+// Aplica cambios de músculos y ejercicios a un entrenamiento en curso sin tocar lo ya anotado
+function applyPlan(a, p){
+  ensureSel(a);
+  const sel = [];
+  p.items.filter(it=>MUSCLE_BY[it.part]).forEach(it=>{
+    let k = it.key;
+    if (!k || !a.entries[k]){ k = uniqueKey(a, "m:"+it.part, sel); a.entries[k] = {name:null, tool:null, sets:[]}; }
+    const e = a.entries[k];
+    if (it.ex && it.ex !== e.name && !hasSets(e)){ e.sets = []; chooseEx(a, k, it.ex, toolOf(it.part, it.ex)); }
+    sel.push(k);
+  });
+  a.sel.filter(k=>!sel.includes(k) && !hasSets(a.entries[k])).forEach(k=>delete a.entries[k]);
+  a.sel = sel.concat(a.sel.filter(k=>!sel.includes(k) && a.entries[k]));
+  a.groups = [...new Set(a.sel.map(k=>ref(a,k).ex).filter(Boolean).map(x=>groupOf(x.m)))];
+  openCards = {}; persist(a.id);
+}
+function planFromSession(a){
+  return sessKeys(a).map(k=>({part: (ref(a,k).ex||{}).id, ex: a.entries[k].name, key:k, locked: hasSets(a.entries[k])})).filter(it=>it.part && MUSCLE_BY[it.part]);
+}
+function startTemplate(gym, t){
+  const parts = tplParts(t); if (!parts.length) return;
+  startSession(gym, tplGroups(t), {tpl:t.id, title:t.name});
+  const a = active(); parts.forEach(id=>addPart(a, "m:"+id));
+  openCards = {}; persist(a.id); render();
+}
+function startSession(gym, groups, extra){
   if (active()) return;
   const id = Date.now().toString(36), today = ymd(new Date());
-  state.sessions[id] = {id, day:"libre", gym, groups:groups.slice(), sel:[], date: pendingDate || today, done:false, entries:{}, startedAt: pendingDate && pendingDate !== today ? null : Date.now()};
+  state.sessions[id] = Object.assign({id, day:"libre", gym, groups:groups.slice(), sel:[], date: pendingDate || today, done:false, entries:{}, startedAt: pendingDate && pendingDate !== today ? null : Date.now()}, extra||{});
   state.lastGym = gym; pendingDate = null; openCards = {}; noteEdit = null;
   persist(id); sheet = null; view = "train"; render(); window.scrollTo(0,0);
 }
@@ -749,7 +828,7 @@ function exCard(a, i, pos){
   const okN = e.sets.filter(x=>x.ok).length;
   const firstOpen = sessKeys(a).find(k=>!isComplete(a.entries[k]));
   const fromDay = DAYS[R.d] && R.d !== a.day && !DAYS[a.day].free ? `<small class="muted" style="font-size:13px;font-weight:500"> Día ${DAYS[R.d].n}</small>` : "";
-  const open = openCards[i] !== undefined ? openCards[i] : (!complete && (i === firstOpen || !!e.name));
+  const open = openCards[i] !== undefined ? openCards[i] : (!complete && i === firstOpen);
   const sub = e.name ? `<p class="chosen">${esc(e.name)}</p>` : `<p>Elige cómo entrenarlo</p>`;
   const stateHtml = complete ? icon("check","sm") : (e.name ? `${okN}/${e.sets.length}` : pos);
   let body = "";
@@ -809,7 +888,7 @@ function renderWorkout(a){
   const gyms = (a.gym && !state.gyms.includes(a.gym) ? [a.gym] : []).concat(state.gyms);
   app.innerHTML = `<div class="${sY(a).trim()}" style="${sCv(a)}">
     <header class="wbar">
-      <div class="wtop"><span class="plate sm">${esc(sN(a))}</span><h1>${esc(sessName(a))}</h1><button class="fin" data-act="sheet" data-s="finish">Terminar</button></div>
+      <div class="wtop">${Array.isArray(a.groups)?`<button class="wback" data-act="editplan" data-m="exercises" aria-label="Volver a músculos y ejercicios">${icon("chevl","sm")}</button>`:""}<span class="plate sm">${esc(sN(a))}</span><h1>${esc(sessName(a))}</h1><button class="fin" data-act="sheet" data-s="finish">Terminar</button></div>
       <div class="chips">
         <label class="chip">${icon("pin","sm")}<span>${esc(gymLabel(a.gym))}</span>${icon("chevd","sm")}
           <select id="sgym" aria-label="Sede">${gyms.map(x=>`<option ${x===a.gym?"selected":""}>${esc(x)}</option>`).join("")}${a.gym?"":`<option selected value="">Sin sede</option>`}</select></label>
@@ -821,7 +900,7 @@ function renderWorkout(a){
       <div class="prog"><span style="width:${total?nDone/total*100:0}%"></span></div>
     </header>
     ${Array.isArray(a.groups) ? groupSections(a) : (vis.map((i,pos)=>exCard(a,i,pos+1)).join("") || `<div class="card empty">No hay músculos en este entrenamiento.</div>`)}
-    <div class="list addrow"><button class="row blue" data-act="sheet" data-s="addmuscle"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">${Array.isArray(a.groups)?"Agregar grupo muscular":"Agregar músculo"}</span></span></button></div>
+    <div class="list addrow">${Array.isArray(a.groups)?`<button class="row blue" data-act="editplan" data-m="muscles"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Agregar o cambiar músculos</span></span></button>`:`<button class="row blue" data-act="sheet" data-s="addmuscle"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Agregar músculo</span></span></button>`}</div>
     <div class="endzone"><button class="btn btn-danger" data-act="discard">Descartar entrenamiento</button></div>
   </div>`;
 }
@@ -839,12 +918,11 @@ function groupSections(a){
       return `<button data-act="addpart" data-k="m:${x.id}">${esc(partLabel(x.m))}${lc?`<small>${esc(lc)}</small>`:""}</button>`; }).join("")
       + `<button class="new" data-act="sheet" data-s="newpart" data-name="${g}">${"+ Nueva"}</button>`;
     const rep = lp ? `<button class="rep tint" data-act="repparts" data-g="${g}">Repetir las de la última vez<small>${esc([...new Set(lp.keys.map(k=>partLabel(MUSCLE_BY[k.slice(2)].m)))].join(", "))}. ${fmtShort(lp.date)}</small></button>` : "";
-    const picker = `<div class="card partpick"><p>${mine.length?"Agregar otra parte":"¿Qué parte vas a entrenar?"}</p><div class="pchips">${chips}</div>${rep}</div>`;
+    if (!mine.length) return "";
     const canDrop = !mine.some(k=>hasSets(a.entries[k]));
     return `<section class="gsec${Gg.y?" y":""}" style="--c:${Gg.c}">
       <div class="gsec-h"><i></i><h2>${Gg.name}</h2>${canDrop?`<button class="link del" data-act="rmgroup" data-g="${g}">Quitar</button>`:""}</div>
-      ${mine.map(k=>exCard(a, k, ++pos)).join("")}
-      ${picker}</section>`;
+      ${mine.map(k=>exCard(a, k, ++pos)).join("")}</section>`;
   }).join("");
 }
 
@@ -942,7 +1020,7 @@ function renderSheet(){
   sheetEl.classList.add("on"); document.body.classList.add("sheet-open");
   const nsc = sheetIn.querySelector(".sc"); if (nsc) nsc.scrollTop = keep;
 }
-function sheetKey(){ return sheet ? sheet.t+":"+(sheet.slot??sheet.id??sheet.name??sheet.day??"") : ""; }
+function sheetKey(){ return sheet ? sheet.t+":"+(sheet.mode||"")+":"+(sheet.slot??sheet.id??sheet.name??sheet.day??"") : ""; }
 
 function muscleRow(x, on, act, gym){
   const g = G(x.g), prev = lastChoice(x.m, gym||"");
@@ -955,31 +1033,104 @@ function newMuscleForm(){
     <div class="two"><select id="newmgroup" aria-label="Grupo">${GROUPS.map(g=>`<option value="${g.id}" ${g.id==="otros"?"selected":""}>${g.name}</option>`).join("")}</select>
     <button class="btn btn-blue" style="height:44px" data-act="newmuscle">Agregar</button></div></div>`;
 }
+function sheetNav(back){
+  return `<div class="sh-nav">${back?`<button class="backb" data-act="${back}">${icon("chevl","sm")}Atrás</button>`:"<span></span>"}<button class="close" data-act="closesheet" aria-label="Cerrar">${icon("x","sm")}</button></div>`;
+}
 function sheetStart(){
   const s = sheet, done = doneSorted().filter(x=>DAYS[x.day]);
+  if (s.mode === "muscles") return sheetMuscles(s, done);
+  if (s.mode === "exercises") return sheetExercises(s);
+  return sheetTemplates(s, done);
+}
+function sheetMuscles(s, done){
+  const a = s.edit ? state.sessions[s.edit] : null, hasLogged = a && sessKeys(a).some(k=>hasSets(a.entries[k]));
+  const back = s.edit ? (hasLogged ? "" : "planToList") : "planToList";
+  const recent = [];
+  if (!s.edit && !s.tpl) for (const x of done){ const items = sessKeys(x).filter(k=>hasSets(x.entries[k])).map(k=>partOf(x,k)).filter(id=>id && MUSCLE_BY[id]); if (!items.length) continue;
+    const nm = x.title || joinNames(planGroups(items.map(part=>({part}))).map(g=>G(g).name)); if (recent.some(r=>r.nm===nm)) continue; recent.push({nm, id:x.id}); if (recent.length === 3) break; }
+  // En un entrenamiento guardado o en curso solo se ven sus grupos; el resto aparece con "Agregar otro músculo"
+  const limited = (s.tpl || s.edit) && !s.showAll;
+  const shown = new Set((s.baseGroups||[]).concat(planGroups(s.items)));
+  const groups = GROUPS.filter(g=>MUSCLES.some(x=>x.g===g.id) && (!limited || shown.has(g.id))).map(g=>{
+    const ms = MUSCLES.filter(x=>x.g===g.id), n = s.items.filter(it=>(MUSCLE_BY[it.part]||{}).g===g.id).length;
+    const open = s.open.includes(g.id), ld = lastGroupDate(g.id);
+    const parts = open ? ms.map(x=>{ const on = s.items.some(it=>it.part===x.id), lc = lastChoice(x.m, s.gym||"");
+        return `<button class="row" data-act="planpart" data-p="${x.id}" aria-pressed="${on}"><span class="cb${on?" on":""}${g.y?" y":""}">${icon("check","sm")}</span>
+          <span class="tx"><span class="t1">${esc(x.m)}</span><span class="t2">${esc(x.sub||"")}${lc?(x.sub?". ":"")+esc(lc):""}</span></span></button>`; }).join("")
+      + (s.np === g.id ? `<div class="inline" style="padding:0 14px 12px"><input id="planpartname" placeholder="Nombre de la parte" autocomplete="off" enterkeyhint="done"><button data-act="planNewPart" data-g="${g.id}">Agregar</button></div>`
+        : `<button class="row blue" data-act="planNp" data-g="${g.id}"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Nueva parte de ${g.name.toLowerCase()}</span></span></button>`) : "";
+    return `<div class="list${g.y?" y":""}" style="margin-bottom:8px;--c:${g.c}">
+      <button class="grp" data-act="plangrp" data-g="${g.id}" aria-expanded="${open}"><span class="cb${n?" on":""}${g.y?" y":""}">${icon("check","sm")}</span>
+        <span class="tx">${g.name}<small>${n?`${n} ${n===1?"elegido":"elegidos"}`:(ld?cap(daysAgo(ld)):"Sin registros")}</small></span>${icon("chev","sm chev")}</button>
+      ${open?`<div class="sub">${parts}</div>`:""}</div>`;
+  }).join("");
+  const n = s.items.length;
+  return `${sheetNav(back)}${sheetHead2("Elige los músculos", s.edit ? "Cambia lo que vas a entrenar hoy" : (s.title ? esc(s.title)+". Quita o agrega partes. " : "Abre un grupo y marca las partes. ")+esc(s.gym||""))}
+    <div class="sc">
+      ${recent.length?`<h3 class="mhead" style="margin-top:0">Repetir uno anterior</h3><div class="gymchips" style="margin-bottom:8px">${recent.map(r=>`<button data-act="planrepeat" data-id="${r.id}">${esc(r.nm)}</button>`).join("")}</div>`:""}
+      <h3 class="mhead"${recent.length?"":` style="margin-top:0"`}>Grupos musculares</h3>
+      ${groups}
+      ${limited && GROUPS.some(g=>MUSCLES.some(x=>x.g===g.id) && !shown.has(g.id)) ? `<div class="list"><button class="row blue" data-act="planShowAll"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Agregar otro músculo</span></span></button></div>` : ""}
+    </div>
+    <div class="sfoot"><button class="btn btn-blue" data-act="planNext" ${n?"":"disabled style=\"opacity:.4\""}>${n?`Siguiente: elegir ejercicios (${n})`:"Marca al menos una parte"}</button></div>`;
+}
+function sheetExercises(s){
+  const gs = planGroups(s.items);
+  const sections = gs.map(g=>{
+    const Gg = G(g);
+    const rows = s.items.map((it,i)=>({it,i})).filter(({it})=>(MUSCLE_BY[it.part]||{}).g===g).map(({it,i})=>{
+      const m = MUSCLE_BY[it.part], l = it.ex ? (lastUse(it.ex, s.edit, s.gym||"") || null) : null, open = s.openItem === i;
+      const dup = s.items.filter((x,j)=>j<i && x.part===it.part).length;
+      let opts = "";
+      if (open){
+        const taken = s.items.filter((x,j)=>j!==i && x.part===it.part).map(x=>x.ex);
+        opts = `<div class="popts">${it.locked?`<p class="foot" style="margin:8px 14px">Ya tiene series anotadas. Para cambiar el ejercicio usa "Cambiar" en el entrenamiento.</p>`:
+          options(m).map(o=>{ const lu = lastUse(o.name, s.edit, s.gym||"");
+            return `<button class="row" data-act="planPick" data-i="${i}" data-name="${esc(o.name)}"><span class="tx"><span class="t1">${esc(o.name)}</span><span class="t2"><span class="tag">${esc(o.tool)}</span>${lu?esc(fmtSets(lu.sets)):""}${taken.includes(o.name)?" Ya elegido en otra":""}</span></span>${o.name===it.ex?`<span class="check">${icon("check")}</span>`:""}</button>`; }).join("")
+          + `<div class="inline"><input id="planexname" placeholder="Otro ejercicio (escríbelo)" autocomplete="off" enterkeyhint="done"><button data-act="planCustom" data-i="${i}">Usar</button></div>`}
+          <div class="acts"><button class="link" data-act="planAdd" data-p="${it.part}">${icon("plus","sm")}Otro ejercicio para ${esc(partLabel(m.m).toLowerCase())}</button>
+          ${it.locked?"":`<button class="link" style="color:var(--red)" data-act="planRm" data-i="${i}">Quitar</button>`}</div></div>`;
+      }
+      return `<button class="pitem" data-act="planOpen" data-i="${i}" aria-expanded="${open}"><span class="tx"><span class="t1">${esc(m.m)}${dup?" "+(dup+1):""}</span>
+        <span class="t2">${it.ex?esc(it.ex):"Elige un ejercicio"}</span>${l?`<span class="t3">Última vez: ${esc(fmtSets(l.sets))}</span>`:it.ex?`<span class="t3">Primera vez en ${esc(gymLabel(s.gym))}</span>`:""}</span>
+        ${it.locked?`<span class="lock">Con series</span>`:""}${icon("chev","sm chev")}</button>${opts}`;
+    }).join("");
+    return `<h3 class="mhead">${Gg.name}</h3><div class="list${Gg.y?" y":""}" style="--c:${Gg.c}">${rows}</div>`;
+  }).join("");
+  const missing = s.items.filter(it=>!it.ex).length;
+  return `${sheetNav("planToMuscles")}${sheetHead2("Elige los ejercicios", (s.title?esc(s.title)+". ":"")+"Toca uno para cambiarlo. "+esc(gymLabel(s.gym)))}
+    <div class="sc">${sections}</div>
+    <div class="sfoot"><button class="btn btn-blue" data-act="planGo">${s.edit?"Guardar cambios":"Empezar entrenamiento"}${missing?` (${missing} sin ejercicio)`:""}</button></div>`;
+}
+function sheetHead2(title, sub){ return `<div class="sh-h"><div class="tx"><h2>${title}</h2>${sub?`<p>${sub}</p>`:""}</div></div>`; }
+function gymBlock(s, done){
   const gymChips = state.gyms.map(g=>`<button data-act="pickgym" data-gym="${esc(g)}" aria-pressed="${g===s.gym}">${icon("pin","sm")}${esc(g)}</button>`).join("")
     + `<button class="add" data-act="newgymform">${icon("plus","sm")}Otra</button>`;
   const lastHere = done.find(x=>x.gym===s.gym);
-  const recent = [];
-  for (const x of done){ const gs = sessGroupIds(x); const nm = joinNames(gs.map(g=>G(g).name)); if (!gs.length || recent.some(r=>r.nm===nm)) continue; recent.push({nm, id:x.id}); if (recent.length === 3) break; }
-  const rows = GROUPS.filter(g=>MUSCLES.some(x=>x.g===g.id)).map(g=>{
-    const on = s.sel.includes(g.id), ld = lastGroupDate(g.id), n = MUSCLES.filter(x=>x.g===g.id).length;
-    return `<button class="row" data-act="pickg" data-g="${g.id}" aria-pressed="${on}" style="--c:${g.c}"><span class="cb${on?" on":""}${g.y?" y":""}">${icon("check","sm")}</span>
-      <span class="tx"><span class="t1">${g.name}</span><span class="t2">${ld?cap(daysAgo(ld)):"Sin registros"}. ${n} ${n===1?"parte":"partes"}</span></span></button>`;
+  return `<h3 class="mhead" style="margin-top:0">Sede</h3>
+    <div class="gymchips">${gymChips}</div>
+    ${s.gymForm?`<div class="inline"><input id="newgym" placeholder="Nombre de la sede" autocomplete="off" enterkeyhint="done"><button data-act="addgym">Agregar</button></div>`:""}
+    <p class="foot" style="margin:8px 4px 0">${s.gym?(lastHere?"Última vez en "+esc(s.gym)+" "+daysAgo(lastHere.date)+". ":"")+"Verás los pesos que hiciste en esta sede.":"Elige dónde entrenas."}</p>`;
+}
+function sheetTemplates(s, done){
+  const rows = tpls().map(t=>{
+    const gs = tplGroups(t), g0 = G(gs[0]||"otros"), ld = tplLast(t), n = tplParts(t).length;
+    const t2 = `${n} ${n===1?"ejercicio":"ejercicios"}. ${ld?cap(daysAgo(ld)):"Sin registros"}`;
+    if (s.tedit) return `<div class="row" style="--c:${g0.c}"><span class="plate${g0.y?" y":""}">${esc(t.name.charAt(0))}</span>
+      <span class="tx"><span class="t1">${esc(t.name)}</span><span class="t2">${t2}</span></span>
+      <button class="link" style="color:var(--red)" data-act="deltpl" data-id="${t.id}">Eliminar</button></div>`;
+    return `<button class="row" style="--c:${g0.c}" data-act="starttpl" data-id="${t.id}"><span class="plate${g0.y?" y":""}">${esc(t.name.charAt(0))}</span>
+      <span class="tx"><span class="t1">${esc(t.name)}</span><span class="t2">${t2}</span></span>${icon("chev","sm chev")}</button>`;
   }).join("");
-  const chosen = GROUPS.filter(g=>s.sel.includes(g.id)).map(g=>g.name);
-  return `${sheetHead("¿Qué entrenas hoy?", "Elige la sede y los grupos musculares")}
+  return `${sheetHead("¿Qué entrenas hoy?", "Elige la sede y un entrenamiento")}
     <div class="sc">
-      <h3 class="mhead" style="margin-top:0">Sede</h3>
-      <div class="gymchips">${gymChips}</div>
-      ${s.gymForm?`<div class="inline"><input id="newgym" placeholder="Nombre de la sede" autocomplete="off" enterkeyhint="done"><button data-act="addgym">Agregar</button></div>`:""}
-      <p class="foot" style="margin:8px 4px 0">${s.gym?(lastHere?"Última vez en "+esc(s.gym)+" "+daysAgo(lastHere.date)+". ":"")+"Verás los pesos que hiciste en esta sede.":"Elige dónde entrenas."}</p>
-      ${recent.length?`<h3 class="mhead">Repetir uno anterior</h3><div class="gymchips">${recent.map(r=>`<button data-act="repeat" data-id="${r.id}">${esc(r.nm)}</button>`).join("")}</div>`:""}
-      <h3 class="mhead">Grupos musculares</h3>
-      <div class="list">${rows}</div>
-      <p class="foot" style="margin:8px 4px 0">La parte de cada músculo y el ejercicio los eliges al empezar.</p>
-    </div>
-    <div class="sfoot"><button class="btn btn-blue" data-act="startsel" ${chosen.length&&s.gym?"":"disabled style=\"opacity:.4\""}>${!s.gym?"Elige una sede":chosen.length?"Empezar: "+esc(joinNames(chosen)):"Elige al menos un grupo"}</button></div>`;
+      ${s.replace?`<p class="foot" style="margin:0 4px 10px">El entrenamiento que tenías abierto se reemplaza por el que elijas.</p>`:""}
+      ${gymBlock(s, done)}
+      <div class="ghead"><h3 class="mhead">Tus entrenamientos</h3>${tpls().length?`<button class="link" data-act="tpledit">${s.tedit?"Listo":"Editar"}</button>`:""}</div>
+      <div class="list">${rows}
+        <button class="row blue" data-act="newmode"><span class="ico">${icon("plus")}</span><span class="tx"><span class="t1">Crear uno nuevo</span><span class="t2">Elige los grupos musculares</span></span>${icon("chev","sm chev")}</button></div>
+      <p class="foot" style="margin:8px 4px 0">Al empezar puedes quitar o agregar partes y cambiar los ejercicios.</p>
+    </div>`;
 }
 
 function sheetEx(a, i){
@@ -1043,6 +1194,19 @@ function statTiles(st){
     <div class="stat"><b>${st.sets}</b><span>series</span></div>
     <div class="stat"><b>${st.vol?fmtN(st.vol):"–"}</b><span>kg levantados</span></div></div>`;
 }
+function sessParts(a){ return sessKeys(a).map(k=>ref(a,k).ex).filter(x=>x && x.id && MUSCLE_BY[x.id]).map(x=>x.id); }
+function tplSave(a){
+  if (!Array.isArray(a.groups)) return "";
+  const parts = sessParts(a); if (!parts.length) return "";
+  const t = a.tpl ? tpls().find(x=>x.id===a.tpl) : null;
+  if (t){
+    if (t.parts.join() === parts.join()) return "";
+    return `<h3 class="mhead">Entrenamiento predefinido</h3><div class="list plain"><button class="row blue" data-act="updtpl"><span class="tx"><span class="t1">Actualizar "${esc(t.name)}"</span><span class="t2">Con las partes de hoy</span></span></button></div>`;
+  }
+  return `<h3 class="mhead">Guardar como entrenamiento predefinido</h3>
+    <div class="inline" style="margin-top:0"><input id="tplname" value="${esc(sessName(a))}" aria-label="Nombre" autocomplete="off"><button data-act="savetpl">Guardar</button></div>
+    <p class="foot" style="margin:6px 4px 0">Aparecerá al empezar, con estas ${parts.length} partes.</p>`;
+}
 function sheetFinish(a){
   const st = stats(a);
   const missing = sessKeys(a).filter(k=>!hasSets(a.entries[k])).map(k=>ref(a,k).ex.m)
@@ -1053,6 +1217,7 @@ function sheetFinish(a){
       ${prs.length?`<div class="card dl">${prs.map(p=>`<div class="it"><span class="pr">${icon("trophy","sm")}Récord</span><div class="n">${esc(p)}</div></div>`).join("")}</div>`:""}
       ${missing.length?`<p class="foot" style="margin:12px 4px">Sin series: ${esc(missing.join(", "))}.</p>`:""}
       ${st.sets?"":`<p class="foot" style="margin:12px 4px">No anotaste ninguna serie. Puedes guardarlo igual o seguir entrenando.</p>`}
+      ${tplSave(a)}
       <div style="display:grid;gap:8px;margin-top:14px" class="${sY(a).trim()}">
         <button class="btn btn-c" style="${sCv(a)}" data-act="finish">Guardar entrenamiento</button>
         <button class="btn btn-plain" data-act="closesheet">Seguir entrenando</button></div></div>`;
@@ -1232,6 +1397,7 @@ function importBackup(text){
     if (d.routine.hiddenBase) r.hiddenBase = Object.assign({}, r.hiddenBase||{}, d.routine.hiddenBase);
     (d.routine.muscles||[]).forEach(x=>{ if (!r.muscles.some(y=>slug(y.m)===slug(x.m))) r.muscles.push(x); });
     (d.routine.hiddenM||[]).forEach(x=>{ if (!r.hiddenM.includes(x)) r.hiddenM.push(x); });
+    if (Array.isArray(d.templates)){ const ts = tpls(); d.templates.forEach(t=>{ if (!ts.some(x=>x.id===t.id)) ts.push(t); }); }
     buildDays(); }
   migrate(); saveLocal();
 }
@@ -1262,7 +1428,81 @@ document.addEventListener("click", e=>{
       if (sheet.t === "exhist"){ exGym = null; chartSel = null; }
       renderSheet(); break;
     }
-    case "start": sheet = {t:"start", gym: state.gyms.includes(state.lastGym) ? state.lastGym : state.gyms[0], sel:[], gymForm:false}; renderSheet(); break;
+    case "start": sheet = {t:"start", mode:"list", gym: state.gyms.includes(state.lastGym) ? state.lastGym : state.gyms[0], items:[], open:[], gymForm:false, tedit:false}; renderSheet(); break;
+    case "newmode": Object.assign(sheet, {mode:"muscles", items:[], open:[], baseGroups:[], showAll:true, tpl:null, title:null, tedit:false, openItem:null}); renderSheet(); break;
+    case "planShowAll": sheet.showAll = true; renderSheet(); break;
+    case "tpledit": sheet.tedit = !sheet.tedit; renderSheet(); break;
+    case "starttpl": {
+      if (!sheet.gym){ toast("Elige una sede"); return; }
+      const t = tpls().find(x=>x.id===b.dataset.id); if (!t) break;
+      // Primero los músculos (ya marcados), después los ejercicios
+      const items = tplParts(t).map(part=>({part, ex:null}));
+      Object.assign(sheet, {mode:"muscles", items, open:planGroups(items), baseGroups:planGroups(items), showAll:false, tpl:t.id, title:t.name, openItem:null}); renderSheet(); break;
+    }
+    case "planToList": { if (sheet.edit){ sheet.replace = sheet.edit; sheet.edit = null; } sheet.mode = "list"; sheet.showAll = false; renderSheet(); break; }
+    case "planToMuscles": sheet.mode = "muscles"; sheet.openItem = null; if (!sheet.open.length) sheet.open = planGroups(sheet.items); renderSheet(); break;
+    case "plangrp": { const g = b.dataset.g, i = sheet.open.indexOf(g); if (i >= 0) sheet.open.splice(i,1); else sheet.open.push(g); renderSheet(); break; }
+    case "planpart": {
+      const p = b.dataset.p;
+      if (sheet.items.some(it=>it.part===p)){
+        const kept = sheet.items.filter(it=>it.part===p && it.locked);
+        sheet.items = sheet.items.filter(it=>it.part!==p || it.locked);
+        if (kept.length) toast("Tiene series anotadas, se mantiene");
+      } else sheet.items.push({part:p, ex:null});
+      renderSheet(); break;
+    }
+    case "planNp": sheet.np = b.dataset.g; renderSheet(); { const n = document.getElementById("planpartname"); if (n) n.focus(); } break;
+    case "planNewPart": {
+      const g = b.dataset.g, m = val("planpartname"); if (!m){ document.getElementById("planpartname").focus(); return; }
+      const r = state.routine, id = slug(canon(m));
+      r.hiddenM = (r.hiddenM||[]).filter(x=>x!==id);
+      if (!MUSCLE_BY[id]) r.muscles.push({m, g});
+      saveLocal(); buildMuscles(); sheet.np = null;
+      if (!sheet.items.some(it=>it.part===id)) sheet.items.push({part:id, ex:null});
+      renderSheet(); toast("Parte agregada y marcada"); break;
+    }
+    case "planrepeat": {
+      const x = state.sessions[b.dataset.id];
+      sheet.items = sessKeys(x).filter(k=>hasSets(x.entries[k])).map(k=>({part:partOf(x,k), ex:x.entries[k].name})).filter(it=>it.part && MUSCLE_BY[it.part]);
+      sheet.open = planGroups(sheet.items); renderSheet(); toast("Partes y ejercicios de ese día marcados"); break;
+    }
+    case "planNext": {
+      if (!sheet.items.length) return;
+      const order = GROUPS.map(g=>g.id);
+      sheet.items.sort((x,y)=>order.indexOf(MUSCLE_BY[x.part].g)-order.indexOf(MUSCLE_BY[y.part].g));
+      fillSuggestions(sheet.items, sheet.gym); sheet.mode = "exercises"; sheet.openItem = null; renderSheet(); break;
+    }
+    case "planOpen": { const i = +b.dataset.i; sheet.openItem = sheet.openItem === i ? null : i; renderSheet(); break; }
+    case "planPick": { sheet.items[+b.dataset.i].ex = b.dataset.name; sheet.openItem = null; renderSheet(); break; }
+    case "planCustom": {
+      const i = +b.dataset.i, nm = val("planexname"); if (!nm){ document.getElementById("planexname").focus(); return; }
+      const it = sheet.items[i]; addCustom(MUSCLE_BY[it.part].m, nm, "Otro"); buildMuscles();
+      it.ex = nm; sheet.openItem = null; renderSheet(); break;
+    }
+    case "planAdd": { const p = b.dataset.p, last = sheet.items.map(x=>x.part).lastIndexOf(p); sheet.items.splice(last+1, 0, {part:p, ex:null}); fillSuggestions(sheet.items, sheet.gym); sheet.openItem = last+1; renderSheet(); break; }
+    case "planRm": { sheet.items.splice(+b.dataset.i, 1); sheet.openItem = null; if (!sheet.items.length){ sheet.mode = "muscles"; } renderSheet(); break; }
+    case "planGo": {
+      if (!sheet.items.length) return;
+      if (sheet.edit){ const s = state.sessions[sheet.edit]; if (s){ applyPlan(s, sheet); sheet = null; render(); toast("Cambios guardados"); } break; }
+      startPlan(sheet); break;
+    }
+    case "editplan": {
+      const items = planFromSession(a);
+      sheet = {t:"start", mode: b.dataset.m === "muscles" || !items.length ? "muscles" : "exercises", edit:a.id, gym:a.gym||"", items, open:planGroups(items), baseGroups:planGroups(items), showAll:false, tpl:a.tpl||null, title:a.title||null, openItem:null};
+      renderSheet(); break;
+    }
+    case "deltpl": {
+      if (!armed(b, "¿Eliminar?")) return;
+      state.templates = tpls().filter(x=>x.id!==b.dataset.id); saveLocal();
+      if (!state.templates.length) sheet.tedit = false;
+      renderSheet(); toast("Entrenamiento eliminado. Tu historial se mantiene"); break;
+    }
+    case "savetpl": {
+      const nm = val("tplname") || sessName(a), id = "t"+Date.now().toString(36);
+      tpls().push({id, name:nm, parts:sessParts(a)}); a.tpl = id; a.title = nm;
+      persist(a.id); renderSheet(); render(); toast("Guardado en tus entrenamientos"); break;
+    }
+    case "updtpl": { const t = tpls().find(x=>x.id===a.tpl); if (t){ t.parts = sessParts(a); saveLocal(); renderSheet(); toast("Entrenamiento actualizado"); } break; }
     case "pickgym": sheet.gym = b.dataset.gym; sheet.gymForm = false; renderSheet(); break;
     case "newgymform": sheet.gymForm = true; renderSheet(); { const n = document.getElementById("newgym"); if (n) n.focus(); } break;
     case "addgym": {
@@ -1445,7 +1685,7 @@ document.addEventListener("change", e=>{
 });
 document.addEventListener("keydown", e=>{
   if (e.key === "Escape" && sheet){ sheet = null; renderSheet(); return; }
-  const map = {newgym:"addgym", newname:"addcustom", newmuscle:"newmuscle", newpart:"newpart"};
+  const map = {newgym:"addgym", newname:"addcustom", newmuscle:"newmuscle", newpart:"newpart", tplname:"savetpl", planpartname:"planNewPart", planexname:"planCustom"};
   if (e.key === "Enter" && map[e.target.id]){ e.preventDefault(); const btn = document.querySelector(`[data-act="${map[e.target.id]}"]`); if (btn) btn.click(); }
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ tick(); keepAwake(!!active() && view === "train"); } });
